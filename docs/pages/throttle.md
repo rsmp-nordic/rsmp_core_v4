@@ -10,16 +10,16 @@ Throttle messages control channel runtime state (start/stop) for a specific
 channel on a node.
 
 ```
-<country>/<organization>/<system>/<node>/throttle/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/throttle/<sxl>/<code>[/<channel>]
 ```
 
 Use the SXL, code and optional channel from the corresponding [status](status.md)
 topic.
 
 ```
-dk/kk/ag/10.02/throttle/tlc/groups/live    # live signal group channel
-dk/kk/ag/10.02/throttle/traffic/volume/5s  # five-second traffic channel
-dk/kk/ag/10.02/throttle/tlc/plan           # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/throttle/tlc/groups/live    # live signal group channel
+rsmp4/dk/kk/ag/10.02/throttle/traffic/volume/5s  # five-second traffic channel
+rsmp4/dk/kk/ag/10.02/throttle/tlc/plan           # current plan, channel omitted
 ```
 
 Payload:
@@ -40,8 +40,8 @@ A throttle command triggers a [channel state update](channel.md). Only the
 message type changes between these topics.
 
 ```
-dk/kk/ag/10.02/throttle/tlc/groups/live  # request to start or stop
-dk/kk/ag/10.02/channel/tlc/groups/live   # resulting channel state
+rsmp4/dk/kk/ag/10.02/throttle/tlc/groups/live  # request to start or stop
+rsmp4/dk/kk/ag/10.02/channel/tlc/groups/live   # resulting channel state
 ```
 
 ## Behavior
@@ -54,15 +54,15 @@ even if no consumers are yet subscribed:
 
 ```mermaid
 graph TD
-A[Service] -->|dk/kk/ag/10.02/status/tlc/groups/live| Broker
+A[Service] -->|rsmp4/dk/kk/ag/10.02/status/tlc/groups/live| Broker
 ```
 
 Consumers subscribe to the status topic path to receive data from the broker:
 
 ```mermaid
 graph TD
-A[Service] -->|dk/kk/ag/10.02/status/tlc/groups/live| Broker
-Broker -->|dk/kk/ag/10.02/status/tlc/groups/live| B[Manager]
+A[Service] -->|rsmp4/dk/kk/ag/10.02/status/tlc/groups/live| Broker
+Broker -->|rsmp4/dk/kk/ag/10.02/status/tlc/groups/live| B[Manager]
 ```
 
 Stopping a channel causes the node to stop publishing. Consumers will no longer

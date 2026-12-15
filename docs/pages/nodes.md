@@ -24,21 +24,22 @@ example by letting it activate a traffic management scenario.
 
 ## Node ID
 
-The first four levels of an [MQTT topic](mqtt.md#topic-paths) identify a node.
+The four levels after `rsmp4/` in an [MQTT topic](mqtt.md#topic-paths) identify a node.
 For `dk/kk/ag/10.02`, the country is `dk`, the organization is `kk`, the
 system is `ag` and the local node identifier is `10.02`. Two systems can
 use the same local identifier without sharing a topic.
 
 A node uses the same ID in both roles. For a [command](command.md) or
-[fetch](fetch.md), the topic starts with the ID of the node handling the
-request. The MQTT Response Topic starts with the ID of the requesting node.
+[fetch](fetch.md), the ID after `rsmp4/` identifies the node handling the
+request. In the MQTT Response Topic, the ID after `rsmp4/` identifies the
+requesting node.
 
-The TLC receives the first command and the second result under `dk/kk/ag/10.02`.
+The TLC receives the first command and the second result under `rsmp4/dk/kk/ag/10.02/`.
 
 ```
-dk/kk/ag/10.02/command/tlc/plan.set   # central system sends a command to the TLC
-dk/kk/ag/central/result/tlc/plan.set  # TLC replies to the central system
+rsmp4/dk/kk/ag/10.02/command/tlc/plan.set   # central system sends a command to the TLC
+rsmp4/dk/kk/ag/central/result/tlc/plan.set  # TLC replies to the central system
 
-dk/kk/ag/10.03/command/sensor/reset   # TLC sends a command to the detector
-dk/kk/ag/10.02/result/sensor/reset    # detector replies to the TLC
+rsmp4/dk/kk/ag/10.03/command/sensor/reset   # TLC sends a command to the detector
+rsmp4/dk/kk/ag/10.02/result/sensor/reset    # detector replies to the TLC
 ```

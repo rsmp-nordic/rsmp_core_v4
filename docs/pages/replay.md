@@ -11,10 +11,10 @@ it collected while disconnected. Replay data is published to dedicated replay
 topics, separate from live status topics.
 
 ```
-<country>/<organization>/<system>/<node>/replay/<sxl>/<code>/<channel>
+rsmp4/<country>/<organization>/<system>/<node>/replay/<sxl>/<code>/<channel>
 
-dk/kk/ag/10.02/replay/tlc/groups/hourly     # replay of hourly signal group data
-dk/kk/ag/10.02/replay/traffic/count/hourly  # replay of hourly traffic data
+rsmp4/dk/kk/ag/10.02/replay/tlc/groups/hourly     # replay of hourly signal group data
+rsmp4/dk/kk/ag/10.02/replay/traffic/count/hourly  # replay of hourly traffic data
 ```
 
 ## Purpose
@@ -46,12 +46,12 @@ On reconnect, the node:
    `{"done": true}` immediately.
 
 ```
-dk/kk/ag/10.02/presence                  →  online
-dk/kk/ag/10.02/status/tlc/groups/live    →  (live — seq=151, current state)
-dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=08:00, seq=101)
-dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=09:00, seq=102)
-dk/kk/ag/10.02/status/tlc/groups/live    →  (live — seq=152, interleaved)
-dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=10:00, seq=103, done=true)
+rsmp4/dk/kk/ag/10.02/presence                  →  online
+rsmp4/dk/kk/ag/10.02/status/tlc/groups/live    →  (live — seq=151, current state)
+rsmp4/dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=08:00, seq=101)
+rsmp4/dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=09:00, seq=102)
+rsmp4/dk/kk/ag/10.02/status/tlc/groups/live    →  (live — seq=152, interleaved)
+rsmp4/dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=10:00, seq=103, done=true)
 ```
 
 The live channel and the replay share the same sequence counter. A consumer
@@ -160,8 +160,8 @@ Sequence numbers continue forward uninterrupted.
 Consumers subscribe to replay topics the same way as status topics:
 
 ```
-dk/kk/ag/10.02/replay/#           # all replay data from this node
-+/+/+/+/replay/tlc/groups/hourly  # hourly signal group replay from any node
+rsmp4/dk/kk/ag/10.02/replay/#           # all replay data from this node
+rsmp4/+/+/+/+/replay/tlc/groups/hourly  # hourly signal group replay from any node
 ```
 
 ## Rate Limiting

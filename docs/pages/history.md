@@ -8,20 +8,19 @@ permalink: /messages/history/
 # History
 
 The node handling a [fetch](fetch.md) publishes history messages to the
-MQTT Response Topic supplied by the requesting node. The first four levels
-identify the requesting node.
+MQTT Response Topic supplied by the requesting node. Levels 2–5 identify the requesting node.
 
 ```
-<country>/<organization>/<system>/<node>/history/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/history/<sxl>/<code>[/<channel>]
 
-dk/kk/ag/central/history/tlc/groups/hourly     # hourly signal group data
-dk/kk/ag/central/history/tlc/plan              # current plan, channel omitted
-dk/kk/ag/central/history/traffic/count/hourly  # hourly traffic counts
+rsmp4/dk/kk/ag/central/history/tlc/groups/hourly     # hourly signal group data
+rsmp4/dk/kk/ag/central/history/tlc/plan              # current plan, channel omitted
+rsmp4/dk/kk/ag/central/history/traffic/count/hourly  # hourly traffic counts
 ```
 
 The requesting node MUST use the same SXL, code and optional channel as the
-fetch request. The responding node uses the Response Topic verbatim
-without validation.
+fetch request. The responding node uses the supplied Response Topic verbatim
+under the `rsmp4/` prefix.
 
 ## MQTT Properties
 
@@ -99,7 +98,7 @@ The requesting node MUST subscribe to its own history topic before issuing any
 fetch requests:
 
 ```
-<country>/<organization>/<system>/<node>/history/#
+rsmp4/<country>/<organization>/<system>/<node>/history/#
 ```
 
 Correlation Data ties each history message back to the originating fetch,

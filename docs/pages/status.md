@@ -29,12 +29,12 @@ A status is not required to have any channel that defaults to on. Some data like
 
 ```mermaid
 graph TD
-A[Service]-->|dk/kk/ag/10.02/status/tlc/groups/live| Broker
-A[Service] -->|dk/kk/ag/10.02/status/traffic/count/hourly| Broker
-Broker-->|dk/kk/ag/10.02/status/tlc/groups/live| B[Manager A]
-Broker-->|dk/kk/ag/10.02/status/traffic/count/hourly| B[Manager A]
-Broker -->|dk/kk/ag/10.02/status/tlc/groups/live| C[Manager B]
-Broker -->|dk/kk/ag/10.02/status/traffic/count/hourly| D[Manager C]
+A[Service]-->|rsmp4/dk/kk/ag/10.02/status/tlc/groups/live| Broker
+A[Service] -->|rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly| Broker
+Broker-->|rsmp4/dk/kk/ag/10.02/status/tlc/groups/live| B[Manager A]
+Broker-->|rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly| B[Manager A]
+Broker -->|rsmp4/dk/kk/ag/10.02/status/tlc/groups/live| C[Manager B]
+Broker -->|rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly| D[Manager C]
 ```
 
 Multiple consumers benefit from the same published data without additional load on the device, thanks to MQTT's pub/sub fan-out.
@@ -42,7 +42,7 @@ Multiple consumers benefit from the same published data without additional load 
 ## Topic Path
 
 ```
-<country>/<organization>/<system>/<node>/status/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/status/<sxl>/<code>[/<channel>]
 ```
 
 A status with a single channel MAY omit the channel name. If omitted, the
@@ -50,18 +50,18 @@ corresponding `channel`, `throttle`, `fetch` and `history` topics MUST also
 omit it.
 
 ```
-dk/kk/ag/10.02/status/tlc/groups/live       # live signal group status
-dk/kk/ag/10.02/status/tlc/groups/hourly     # hourly signal group status
-dk/kk/ag/10.02/status/tlc/plan              # current plan, channel omitted
-dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
+rsmp4/dk/kk/ag/10.02/status/tlc/groups/live       # live signal group status
+rsmp4/dk/kk/ag/10.02/status/tlc/groups/hourly     # hourly signal group status
+rsmp4/dk/kk/ag/10.02/status/tlc/plan              # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
 ```
 
 ### Subscription Patterns
 
 ```
-dk/kk/ag/10.02/status/tlc/groups/#  # all channels for signal group status
-dk/kk/ag/10.02/status/#             # all statuses from one node
-+/+/+/+/status/#                    # all statuses from all nodes
+rsmp4/dk/kk/ag/10.02/status/tlc/groups/#  # all channels for signal group status
+rsmp4/dk/kk/ag/10.02/status/#             # all statuses from one node
+rsmp4/+/+/+/+/status/#                    # all statuses from all nodes
 ```
 
 ## Payload
