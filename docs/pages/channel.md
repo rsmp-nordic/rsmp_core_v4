@@ -6,7 +6,10 @@ permalink: /messages/channel/
 ---
 
 # Channel
-The service publishes the effective state and configuration of each channel.
+
+A Channel message tells managers whether a service has started or stopped
+publishing status data on a channel. A running channel can be quiet while
+its values remain unchanged.
 
 ```
 rsmp4/<country>/<organization>/<system>/<node>/channel/<sxl>/<code>[/<channel>]
@@ -24,61 +27,49 @@ rsmp4/dk/kk/ag/10.02/channel/tlc/plan           # main channel for the current p
 ## Payload
 
 ```json
-{
-  "state": "running",
-  "default_on": false,
-  "periodic_interval": 60000,
-  "event_rate": "on_change",
-  "min_interval": 100,
-  "batch_interval": 0,
-  "history": 300,
-  "replay": true
-}
+{"state": "running"}
 ```
 
-All fields are required. Intervals are in milliseconds.
-
-| Field | Meaning |
-|---|---|
-| `state` | `running` or `stopped` |
-| `default_on` | Whether the service publishes without manager demand |
-| `periodic_interval` | Time between full updates, or zero to disable the timer |
-| `event_rate` | `on_change`, `off` or a positive integer interval |
-| `min_interval` | Minimum time between event publications, zero disables coalescing |
-| `batch_interval` | Time between batch publications, zero disables batching |
-| `history` | Maximum number of entries available through Fetch, zero disables history |
-| `replay` | Whether automatic replay is enabled |
+The payload contains a single required field, `state`. Its value MUST be
+`running` or `stopped`.
 
 ## MQTT Behavior
+
 - QoS: `1`
 - Retain: `true`
 
-Each channel topic keeps the latest known state as a retained message, so
-subscribers can recover channel state immediately after subscribing.
-
-Runtime control is performed via [Throttle](throttle.md) messages.
+[Throttle](throttle.md) controls publication. A broker disconnect alone
+MUST NOT change the channel state. Managers can check [Presence](presence.md)
+to determine whether the node is online.
 
 ## When to Publish
-A node publishes channel state:
-- when a channel starts
-- when a channel stops
-- when any advertised setting changes
-- when the node connects (republish current state for all channels)
 
-When removing or renaming a channel, the service MUST clear both old
-retained topics (Channel and Status) with zero-byte retained MQTT publications.
-A manager receiving an empty Channel payload MUST remove the channel from
-discovery. A stopped channel remains discoverable.
+The service MUST publish the state of each channel when it connects, when
+it adds the channel and whenever the channel starts or stops. The service
+MUST update retained messages as shown below.
+
+| Action | Retained Channel message | Retained Status message |
+|---|---|---|
+| Start | `{"state": "running"}` | Follow the [Status retention rules](status.md#retention-rules) |
+| Stop | `{"state": "stopped"}` | Clear |
+| Remove | Clear | Clear |
+
+To clear a retained message, the service MUST publish a zero-byte MQTT
+payload with `retain = true` on that topic. When renaming a channel, the
+service MUST clear both old topics and publish the state on the new Channel
+topic.
 
 ## Discovery
-Nodes discover available channels by subscribing to retained channel topics:
+
+A manager can discover a service's channels and their last known states by
+subscribing to the service's retained Channel messages.
 
 ```
 rsmp4/<country>/<organization>/<system>/<node>/channel/#
 ```
 
-Because channel state messages are retained, a subscriber immediately receives
-the latest known state for each channel on connect.
+A stopped channel remains discoverable. A manager receiving a zero-byte
+Channel payload MUST remove the channel from its list of available channels.
 
 ### Subscription Patterns
 
@@ -113,9 +104,3 @@ readings, traffic counts) benefit most from batching.
 
 See [Status](status.md) for payload format details and retention rules
 for batched messages.
-
-## Lifetime
-
-A channel runs while `default_on` is true or at least one [Throttle](throttle.md)
-lease is active. The service measures demand using leases independently of
-MQTT subscriptions. A broker disconnect alone MUST NOT change channel state.
