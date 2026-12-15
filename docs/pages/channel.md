@@ -9,16 +9,16 @@ permalink: /messages/channel/
 Channel messages publish channel state updates, ie. when a channel turns on or off.
 
 ```
-<country>/<organization>/<system>/<node>/channel/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/channel/<sxl>/<code>[/<channel>]
 ```
 
 Use the SXL, code and optional channel from the corresponding [status](status.md)
 topic.
 
 ```
-dk/kk/ag/10.02/channel/tlc/groups/live    # live signal group channel
-dk/kk/ag/10.02/channel/tlc/groups/hourly  # hourly signal group channel
-dk/kk/ag/10.02/channel/tlc/plan           # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/channel/tlc/groups/live    # live signal group channel
+rsmp4/dk/kk/ag/10.02/channel/tlc/groups/hourly  # hourly signal group channel
+rsmp4/dk/kk/ag/10.02/channel/tlc/plan           # current plan, channel omitted
 ```
 
 Payload:
@@ -48,7 +48,7 @@ A node publishes channel state:
 Nodes discover available channels by subscribing to retained channel topics:
 
 ```
-<country>/<organization>/<system>/<node>/channel/#
+rsmp4/<country>/<organization>/<system>/<node>/channel/#
 ```
 
 Because channel state messages are retained, a subscriber immediately receives
@@ -57,9 +57,9 @@ the latest known state for each channel on connect.
 ### Subscription Patterns
 
 ```
-dk/kk/ag/10.02/channel/#             # all channel states from one node
-dk/kk/ag/10.02/channel/tlc/groups/#  # all channels for signal group status
-+/+/+/+/channel/#                    # all channel states from all nodes
+rsmp4/dk/kk/ag/10.02/channel/#             # all channel states from one node
+rsmp4/dk/kk/ag/10.02/channel/tlc/groups/#  # all channels for signal group status
+rsmp4/+/+/+/+/channel/#                    # all channel states from all nodes
 ```
 
 ## Replay

@@ -9,10 +9,10 @@ permalink: /messages/alarm/
 A node sends alarm messages to inform consumers about alarm state changes.
 
 ```
-<country>/<organization>/<system>/<node>/alarm/<sxl>/<code>
+rsmp4/<country>/<organization>/<system>/<node>/alarm/<sxl>/<code>
 
-dk/kk/ag/10.02/alarm/tlc/hardware.error  # serious hardware error
-dk/kk/ag/10.02/alarm/tlc/detector        # detector error
+rsmp4/dk/kk/ag/10.02/alarm/tlc/hardware.error  # serious hardware error
+rsmp4/dk/kk/ag/10.02/alarm/tlc/detector        # detector error
 ```
 
 When an alarm relates to a specific component, the component is identified in
@@ -141,7 +141,7 @@ When no alarms are active, the full update has an empty entries array:
 ## Subscription Patterns
 
 ```
-dk/kk/ag/10.02/alarm/#             # all alarms from this node
-+/+/+/+/alarm/#                    # all alarms from all nodes
-dk/kk/ag/10.02/alarm/tlc/detector  # detector alarms from this node
+rsmp4/dk/kk/ag/10.02/alarm/#             # all alarms from this node
+rsmp4/+/+/+/+/alarm/#                    # all alarms from all nodes
+rsmp4/dk/kk/ag/10.02/alarm/tlc/detector  # detector alarms from this node
 ```

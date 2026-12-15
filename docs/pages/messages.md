@@ -8,10 +8,10 @@ has_toc: false
 
 # Messages
 
-Every [MQTT topic](mqtt.md#topic-paths) starts with a four-level node ID.
+Each [MQTT topic](mqtt.md#topic-paths) starts with `rsmp4/` followed by a four-level node ID.
 
 ```
-<country>/<organization>/<system>/<node>/<type>/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/<type>/<sxl>/<code>[/<channel>]
 ```
 
 `<node-id>` stands for all four identity levels. Square brackets mark an
@@ -21,16 +21,16 @@ service's node ID. The service replies using the manager's node ID.
 
 | Message type | Topic path | Whose node ID? |
 |---|---|---|
-| [Presence](presence.md) | `<node-id>/presence` | Any node |
-| [Status](status.md) | `<node-id>/status/<sxl>/<code>[/<channel>]` | Service |
-| [Channel](channel.md) | `<node-id>/channel/<sxl>/<code>[/<channel>]` | Service |
-| [Throttle](throttle.md) | `<node-id>/throttle/<sxl>/<code>[/<channel>]` | Service |
-| [Replay](replay.md) | `<node-id>/replay/<sxl>/<code>/<channel>` | Service |
-| [Fetch](fetch.md) | `<node-id>/fetch/<sxl>/<code>[/<channel>]` | Service |
-| [History](history.md) | `<node-id>/history/<sxl>/<code>[/<channel>]` | Manager |
-| [Command](command.md) | `<node-id>/command/<sxl>/<code>` | Service |
-| [Result](result.md) | `<node-id>/result/<sxl>/<code>` | Manager |
-| [Alarm](alarm.md) | `<node-id>/alarm/<sxl>/<code>` | Service |
+| [Presence](presence.md) | `rsmp4/<node-id>/presence` | Any node |
+| [Status](status.md) | `rsmp4/<node-id>/status/<sxl>/<code>[/<channel>]` | Service |
+| [Channel](channel.md) | `rsmp4/<node-id>/channel/<sxl>/<code>[/<channel>]` | Service |
+| [Throttle](throttle.md) | `rsmp4/<node-id>/throttle/<sxl>/<code>[/<channel>]` | Service |
+| [Replay](replay.md) | `rsmp4/<node-id>/replay/<sxl>/<code>/<channel>` | Service |
+| [Fetch](fetch.md) | `rsmp4/<node-id>/fetch/<sxl>/<code>[/<channel>]` | Service |
+| [History](history.md) | `rsmp4/<node-id>/history/<sxl>/<code>[/<channel>]` | Manager |
+| [Command](command.md) | `rsmp4/<node-id>/command/<sxl>/<code>` | Service |
+| [Result](result.md) | `rsmp4/<node-id>/result/<sxl>/<code>` | Manager |
+| [Alarm](alarm.md) | `rsmp4/<node-id>/alarm/<sxl>/<code>` | Service |
 
 The SXL and code identify the same operation in a command and its result.
 For status data, the SXL and code identify the status across all related

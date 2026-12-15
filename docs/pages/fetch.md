@@ -8,21 +8,21 @@ permalink: /messages/fetch/
 # Fetch
 
 A node sends a fetch request to retrieve status data for a specific time
-range. The first four levels identify the node handling the request.
+range. Levels 2–5 identify the node handling the request.
 It replies with [History](history.md) messages on the Response Topic
 supplied by the requesting node.
 
 ```
-<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>[/<channel>]
 ```
 
 The SXL, code and optional channel MUST match the corresponding [status](status.md)
 topic. If that topic omits the channel, the fetch MUST also omit it.
 
 ```
-dk/kk/ag/10.02/fetch/tlc/groups/hourly     # hourly signal group data
-dk/kk/ag/10.02/fetch/tlc/plan              # current plan, channel omitted
-dk/kk/ag/10.02/fetch/traffic/count/hourly  # hourly traffic counts
+rsmp4/dk/kk/ag/10.02/fetch/tlc/groups/hourly     # hourly signal group data
+rsmp4/dk/kk/ag/10.02/fetch/tlc/plan              # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/fetch/traffic/count/hourly  # hourly traffic counts
 ```
 
 ## Purpose
@@ -35,19 +35,20 @@ producer reconnects. A fetch directs the response to the requesting node.
 
 Fetch uses MQTT 5 Request/Response:
 
-- The requesting node MUST set the **Response Topic** to its own four-level node ID
-  followed by `history` and the same SXL, code and optional channel as the fetch.
+- The requesting node MUST set the **Response Topic** to
+  `rsmp4/<node-id>/history/<sxl>/<code>[/<channel>]` using its own node ID
+  and the same SXL, code and optional channel as the fetch.
 - The requesting node MUST set **Correlation Data** to a unique identifier for the
   request. The responding node MUST echo this value in every history message it publishes
   in response.
-- The responding node treats the Response Topic as an opaque return address and publishes
-  to it verbatim without validation.
+- The responding node MUST ignore a fetch if the Response Topic lacks the
+  `rsmp4/` prefix. Otherwise it uses the supplied topic verbatim.
 
 | Property | Value |
 |---|---|
 | QoS | `1` |
 | Retain | `false` |
-| Response Topic | `dk/kk/ag/central/history/traffic/count/hourly` for the hourly traffic count example |
+| Response Topic | `rsmp4/dk/kk/ag/central/history/traffic/count/hourly` for the hourly traffic count example |
 | Correlation Data | Set by the requesting node |
 
 ## Payload
@@ -82,7 +83,7 @@ Fetch requests are valid even if the target channel is currently in a `stopped` 
 Nodes MUST subscribe to their own fetch topic on connect:
 
 ```
-<country>/<organization>/<system>/<node>/fetch/#
+rsmp4/<country>/<organization>/<system>/<node>/fetch/#
 ```
 
 ## Relationship to Replay
