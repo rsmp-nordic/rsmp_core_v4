@@ -131,9 +131,9 @@ publish a single message to signal completion:
 
 | Field | Type | Description |
 |---|---|---|
-| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `stream`, `full`, `ts`, `values`, and `seq`. |
+| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `stream`, `ts`, `values`, and `seq`. Full entries also include `full`. |
 | `ts` | ISO 8601 timestamp | Original recording time on the device |
-| `full` | boolean | Required. True for a complete channel snapshot, false for a partial update |
+| `full` | boolean | `true` on full updates. Omitted on partial updates. |
 | `values` | object | Status attributes, identical in schema to live channel output |
 | `stream` | string | Identifier of the original [status stream](status.md#stream-and-sequence) |
 | `seq` | integer | Original sequence number from the status channel — continuous with live messages |

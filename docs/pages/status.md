@@ -85,7 +85,6 @@ one entry; a batched message (when `batch_interval` is configured) has multiple.
     {
       "stream": "a73f42",
       "ts": "2026-02-24T10:00:02.000Z",
-      "full": false,
       "values": {"signalgroupstatus": {"sg/1": "r"}, "cyclecounter": 44},
       "seq": 124
     }
@@ -97,7 +96,7 @@ one entry; a batched message (when `batch_interval` is configured) has multiple.
 |---|---|---|
 | `entries` | array | One or more event objects in this message |
 | `ts` | ISO 8601 timestamp | The exact time the event occurred |
-| `full` | boolean | Required. True for a complete channel snapshot, false for a partial update |
+| `full` | boolean | `true` on full updates. Omitted on partial updates. |
 | `values` | object | Status attributes |
 | `stream` | string | Identifier of the original [status stream](status.md#stream-and-sequence) |
 | `seq` | integer | Sequence number, incremented for each event |
@@ -185,12 +184,14 @@ Use batching when every transition must be preserved.
 
 ## Retention Rules
 
-The service MUST mark each entry with `full`, including entries delivered
-through [Replay](replay.md) and [History](history.md). A full entry replaces
-the state of the channel and MUST cover every configured attribute and
-component. A partial entry updates only the supplied attributes and component
-IDs. Omitted values remain unchanged. The SXL defines which attributes are
-maps keyed by component ID.
+The service MUST set `full` to `true` on full entries and MUST omit it on
+partial entries. A manager MUST treat an absent `full` as `false`. This rule
+also applies to [Replay](replay.md) and [History](history.md).
+
+A full entry replaces the state of the channel and MUST cover every
+configured attribute and component. A partial entry updates only the
+supplied attributes and component IDs. Omitted values remain unchanged.
+The SXL defines which attributes are maps keyed by component ID.
 
 The service SHOULD retain periodic snapshots. It MUST NOT retain a message
 unless the last entry is full. A manager receiving a retained batch can use
