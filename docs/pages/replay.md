@@ -84,14 +84,16 @@ The array MUST always be present; it MAY be empty.
   "entries": [
     {
       "ts":      "2026-02-19T08:00:00Z",
+      "full": true,
       "next_ts": "2026-02-19T09:00:00Z",
-      "values":  { ... },
+      "values":  {"vehicles.sum": 42},
       "seq":     101
     },
     {
       "ts":      "2026-02-19T09:00:00Z",
+      "full": true,
       "next_ts": "2026-02-19T10:00:00Z",
-      "values":  { ... },
+      "values":  {"vehicles.sum": 42},
       "seq":     102
     }
   ],
@@ -106,8 +108,9 @@ Final message with a single entry:
   "entries": [
     {
       "ts":      "2026-02-19T08:15:06Z",
+      "full": true,
       "next_ts": null,
-      "values":  { ... },
+      "values":  {"vehicles.sum": 42},
       "seq":     3
     }
   ],
@@ -128,9 +131,10 @@ publish a single message to signal completion:
 
 | Field | Type | Description |
 |---|---|---|
-| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `ts`, `next_ts`, `values`, and `seq`. |
+| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `full`, `ts`, `next_ts`, `values`, and `seq`. |
 | `ts` | ISO 8601 timestamp | Original recording time on the device |
 | `next_ts` | ISO 8601 timestamp or null | Timestamp of the next event in the buffer. `null` on the last entry when no subsequent event exists yet. |
+| `full` | boolean | Required. True for a complete channel snapshot, false for a partial update |
 | `values` | object | Status attributes, identical in schema to live channel output |
 | `seq` | integer | Original sequence number from the status channel — continuous with live messages |
 | `done` | boolean | `true` on the final message in the replay sequence. Omitted on non-final messages. The consumer MUST wait for this before deciding whether to fetch missing data. |

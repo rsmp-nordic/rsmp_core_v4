@@ -76,12 +76,14 @@ one entry; a batched message (when `batch_interval` is configured) has multiple.
   "entries": [
     {
       "ts": "2026-02-24T10:00:00.000Z",
-      "values": {"signalgroupstatus": "11111111", "cyclecounter": 42},
+      "full": true,
+      "values": {"signalgroupstatus": {"sg/1": "G", "sg/2": "r"}, "cyclecounter": 42},
       "seq": 123
     },
     {
       "ts": "2026-02-24T10:00:02.000Z",
-      "values": {"signalgroupstatus": "00000000", "cyclecounter": 44},
+      "full": false,
+      "values": {"signalgroupstatus": {"sg/1": "r"}, "cyclecounter": 44},
       "seq": 124
     }
   ]
@@ -92,6 +94,7 @@ one entry; a batched message (when `batch_interval` is configured) has multiple.
 |---|---|---|
 | `entries` | array | One or more event objects in this message |
 | `ts` | ISO 8601 timestamp | The exact time the event occurred |
+| `full` | boolean | Required. True for a complete channel snapshot, false for a partial update |
 | `values` | object | Status attributes |
 | `seq` | integer | Sequence number, incremented for each event |
 
@@ -160,26 +163,30 @@ event object. This prevents flooding during rapid state changes.
 
 For example, setting `min_interval: 100ms` for signal group status means that
 if three signal groups change within 100ms, a single event is generated
-containing all three changes.
+containing all three changes. For repeated changes to the same value, the
+service sends the latest value and timestamps the entry at the last change.
+Use batching when every transition must be preserved.
 
 ## Retention Rules
 
-MQTT retained messages provide new subscribers with the immediate current
-state of a channel. However, retaining a partial data set corrupts the
-subscriber's view.
+The service MUST mark each entry with `full`, including entries delivered
+through [Replay](replay.md) and [History](history.md). A full entry replaces
+the state of the channel and MUST cover every configured attribute and
+component. A partial entry updates only the supplied attributes and component
+IDs. Omitted values remain unchanged. The SXL defines which attributes are
+maps keyed by component ID.
 
-**The retention rule:** A message MAY ONLY be published with `retain = true`
-if the payload represents a **complete data set** — it contains values for
-*all* primary attributes defined for that channel.
+The service SHOULD retain periodic snapshots. It MUST NOT retain a message
+unless the last entry is full. A manager receiving a retained batch can use
+its last entry directly as a baseline. MQTT's retain flag alone cannot
+identify a full entry.
 
-1. **Periodic updates** always include all attributes, so they are complete
-   data sets and SHOULD be retained.
-2. **Event updates** typically contain only changed attributes and MUST be
-   published with `retain = false`, *unless* the event happens to contain
-   all primary attributes (e.g. the channel has only a single primary
-   attribute), in which case it MAY be retained.
-3. A message MAY be published with `retain = true` if and only if the *final*
-   event in the `entries` array constitutes a complete data set.
+A retained snapshot describes the state at `ts`. A later partial update
+leaves that snapshot unchanged. A new manager MUST treat it as last known
+state until it has applied all intervening updates or received a fresh full
+entry. If a sequence gap occurs, the manager MUST recover the missing entries
+using [Fetch](fetch.md) or wait for the next full entry before treating the
+state as current. A manager MUST NOT apply a partial update without a baseline.
 
 ## QoS
 
@@ -207,12 +214,13 @@ A channel may include multiple aggregated attributes over the same window.
 
 Aggregated messages are published with MQTT `retain = true`. New consumers will receive the last published window immediately, and wait for the next window boundary for fresh data.
 
-Aggregation windows MUST be aligned to clock boundaries (e.g. every 15 minutes on the quarter-hour). A node MUST NOT start publishing an aggregation channel mid-window — it MUST wait until the next window boundary.
+The timestamp of an aggregate is the exclusive end of its window.
+Aggregation windows MUST be aligned to UTC clock boundaries (e.g. every 15 minutes on the quarter-hour). A node MUST NOT start publishing an aggregation channel mid-window — it MUST wait until the next window boundary.
 
 ## Default State
 A channel configured as off by default MUST be started via a [Throttle](throttle.md)
 message before it publishes data. A channel configured as on by default starts
-publishing immediately after the node starts up.
+publishing at startup, subject to the aggregation window rule above.
 
 High-frequency channels (e.g. live signal groups) should typically default to
 off. Low-frequency channels (e.g. current plan, control mode) typically default
