@@ -11,11 +11,15 @@ it collected while disconnected. Replay data is published to dedicated replay
 topics, separate from live status topics.
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/replay/<sxl>/<code>/<channel>
+rsmp4/<country>/<organization>/<system>/<node>/replay/<sxl>/<code>[/<channel>]
 
+rsmp4/dk/kk/ag/10.02/replay/tlc/plan              # replay of the main plan channel
 rsmp4/dk/kk/ag/10.02/replay/tlc/groups/hourly     # replay of hourly signal group data
 rsmp4/dk/kk/ag/10.02/replay/traffic/count/hourly  # replay of hourly traffic data
 ```
+
+The SXL, code and optional channel name MUST match the corresponding
+[Status topic](status.md#topic-path). Omit the channel level for the main channel.
 
 ## Purpose
 

@@ -34,8 +34,9 @@ the [major version](versioning.md) of RSMP Core. Levels 2–5 form the **node ID
 All four are required. The message type occupies level 6.
 [Presence](presence.md) ends there.
 All other [message types](messages.md) include an SXL and a code.
-Status, Channel, Throttle, Replay, Fetch and History MUST also include a
-channel name. All other types MUST omit it.
+For Status, Channel, Throttle, Replay, Fetch and History, an eight-level
+topic identifies the [main channel](status.md#topic-path). A nine-level topic
+identifies a named channel. All other message types MUST omit the channel level.
 
 | Level | Name | Meaning | Example |
 |---|---|---|---|
@@ -47,9 +48,13 @@ channel name. All other types MUST omit it.
 | 6 | `type` | RSMP message type | `command` |
 | 7 | `sxl` | Signal Exchange List defining the code | `tlc` |
 | 8 | `code` | Code within the SXL for this message type | `plan.set` |
-| 9 | `channel` | Channel name, where applicable | `live` |
+| 9 | `channel` | Channel name (omitted for the main channel) | `live` |
 
-Each field present in the topic MUST occupy one non-empty topic level. Only `/` separates levels.
+Each level has a fixed meaning for a given message type. Square brackets
+mark optional levels. Optional levels MUST appear at the end of the topic.
+A level MAY be omitted only if all subsequent levels are also omitted.
+Topics MUST NOT contain empty levels, including a leading or trailing slash.
+Only `/` separates levels.
 Dots in `10.02` and `plan.set` are part of the identifiers.
 
 A single node can use several SXLs. For example, the same controller can
@@ -58,7 +63,7 @@ receive a command defined by `tlc` and publish counts defined by `traffic`.
 ```
 rsmp4/dk/kk/ag/10.02/presence                     # controller availability
 rsmp4/dk/kk/ag/10.02/command/tlc/plan.set         # set the signal plan
-rsmp4/dk/kk/ag/10.02/status/tlc/plan/default       # current signal plan
+rsmp4/dk/kk/ag/10.02/status/tlc/plan              # main channel for the current plan
 rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
 ```
 

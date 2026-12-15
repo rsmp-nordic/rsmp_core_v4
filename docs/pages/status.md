@@ -8,7 +8,8 @@ permalink: /messages/status/
 # Status
 A node sends status messages to inform consumers about changes.
 
-Status data is delivered via channels. Every status code must define at least one channel.
+Each status MUST have at least one channel. It MAY have any number of
+**named channels** and at most one **main channel**.
 
 A channel defines how the node delivers a status. Its configuration includes the following settings.
 
@@ -22,8 +23,7 @@ A channel defines how the node delivers a status. Its configuration includes the
 - **QoS**: MQTT quality of service level
 - **Leases**: manager demand keeps on-demand channels running until release or expiry
 
-A node must have one or more channels configured for each status type. If all
-channels for a status are stopped, no data is published for that status.
+If all channels for a status are stopped, the service publishes no data for that status.
 
 A status is not required to have any channel that defaults to on. Some data like high-frequency signal groups may default to off and only be published when explicitly started by a consumer.
 
@@ -42,25 +42,39 @@ Multiple consumers benefit from the same published data without additional load 
 ## Topic Path
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/status/<sxl>/<code>/<channel>
+rsmp4/<country>/<organization>/<system>/<node>/status/<sxl>/<code>[/<channel>]
 ```
 
-Each channel MUST have a stable name, even when there is only one channel.
-Use `default` when no more specific name is needed. Adding a channel MUST
-preserve existing topic paths. The same name MUST be used for Channel,
-Throttle, Replay, Fetch and History.
+The main channel is unnamed. Its topic MUST end at the code. Each named
+channel MUST append its name as one level after the code. Names MUST be
+unique within a status.
+
+For a given node ID and message type, each channel MUST have exactly one topic path.
+Omitting the channel level always selects the main channel. If there is no
+main channel, the service MUST NOT substitute a named channel.
+
+Channel, Throttle, Replay, Fetch and History MUST use the same SXL, code
+and optional channel name as Status.
 
 ```
 rsmp4/dk/kk/ag/10.02/status/tlc/groups/live       # live signal group status
 rsmp4/dk/kk/ag/10.02/status/tlc/groups/hourly     # hourly signal group status
-rsmp4/dk/kk/ag/10.02/status/tlc/plan/default       # current plan
+rsmp4/dk/kk/ag/10.02/status/tlc/plan              # main channel for the current plan
+rsmp4/dk/kk/ag/10.02/status/tlc/plan/hourly       # hourly plan data
 rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
 ```
+
+Adding a named channel leaves the main channel's topic unchanged. Giving
+the main channel a name moves it to a new topic. The service MUST clear the
+[old retained messages](channel.md#when-to-publish). Managers using exact
+subscriptions must subscribe to the new topic to keep receiving updates.
 
 ### Subscription Patterns
 
 ```
-rsmp4/dk/kk/ag/10.02/status/tlc/groups/#  # all channels for signal group status
+rsmp4/dk/kk/ag/10.02/status/tlc/+         # main channels for all TLC statuses
+rsmp4/dk/kk/ag/10.02/status/tlc/+/+       # named channels for all TLC statuses
+rsmp4/dk/kk/ag/10.02/status/tlc/plan/#    # all plan channels, including the main channel
 rsmp4/dk/kk/ag/10.02/status/#             # all statuses from one node
 rsmp4/+/+/+/+/status/#                    # all statuses from all nodes
 ```

@@ -49,7 +49,7 @@ specific components, the component is identified in the message payload.
 This keeps the topic structure simple and unambiguous:
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/status/<sxl>/<code>/<channel>
+rsmp4/<country>/<organization>/<system>/<node>/status/<sxl>/<code>[/<channel>]
 rsmp4/<country>/<organization>/<system>/<node>/alarm/<sxl>/<code>
 rsmp4/<country>/<organization>/<system>/<node>/command/<sxl>/<code>
 ```

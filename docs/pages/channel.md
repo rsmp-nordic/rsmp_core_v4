@@ -9,16 +9,16 @@ permalink: /messages/channel/
 The service publishes the effective state and configuration of each channel.
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/channel/<sxl>/<code>/<channel>
+rsmp4/<country>/<organization>/<system>/<node>/channel/<sxl>/<code>[/<channel>]
 ```
 
-Use the SXL, code and channel from the corresponding [status](status.md)
-topic.
+The SXL, code and optional channel name MUST match the corresponding
+[Status topic](status.md#topic-path). Omit the channel level for the main channel.
 
 ```
 rsmp4/dk/kk/ag/10.02/channel/tlc/groups/live    # live signal group channel
 rsmp4/dk/kk/ag/10.02/channel/tlc/groups/hourly  # hourly signal group channel
-rsmp4/dk/kk/ag/10.02/channel/tlc/plan/default    # current plan
+rsmp4/dk/kk/ag/10.02/channel/tlc/plan           # main channel for the current plan
 ```
 
 ## Payload

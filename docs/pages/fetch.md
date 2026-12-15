@@ -13,15 +13,15 @@ It replies with [History](history.md) messages on the Response Topic
 supplied by the requesting node.
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>/<channel>
+rsmp4/<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>[/<channel>]
 ```
 
-The SXL, code and channel MUST match the corresponding [status](status.md)
-topic.
+The SXL, code and optional channel name MUST match the corresponding
+[Status topic](status.md#topic-path). Omit the channel level for the main channel.
 
 ```
 rsmp4/dk/kk/ag/10.02/fetch/tlc/groups/hourly     # hourly signal group data
-rsmp4/dk/kk/ag/10.02/fetch/tlc/plan/default       # current plan
+rsmp4/dk/kk/ag/10.02/fetch/tlc/plan              # main channel for the current plan
 rsmp4/dk/kk/ag/10.02/fetch/traffic/count/hourly  # hourly traffic counts
 ```
 
@@ -36,14 +36,15 @@ producer reconnects. A fetch directs the response to the requesting node.
 Fetch uses MQTT 5 Request/Response:
 
 - The requesting node MUST set the **Response Topic** to
-  `rsmp4/<node-id>/history/<sxl>/<code>/<channel>` using its own node ID
-  and the same SXL, code and channel as the fetch.
+  `rsmp4/<node-id>/history/<sxl>/<code>[/<channel>]` using its own node ID
+  and the same SXL, code and optional channel name as the fetch.
 - The requesting node MUST set **Correlation Data** to a unique identifier for the
   request. The responding node MUST echo this value in every history message it publishes
   in response.
 - The service MUST ignore requests with missing or empty Correlation Data
   or a malformed Response Topic. It MUST verify the `rsmp4/` prefix, four
-  node levels, `history` type and exact SXL, code and channel match.
+  node levels, `history` type and exact SXL and code match. The channel name
+  MUST match on both topics or be absent from both.
 - Each request MUST have an independent response, even for overlapping
   ranges. The service MUST use that request's Response Topic and Correlation
   Data for every part of its response.

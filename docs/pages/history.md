@@ -11,15 +11,16 @@ The node handling a [fetch](fetch.md) publishes history messages to the
 MQTT Response Topic supplied by the requesting node. Levels 2–5 identify the requesting node.
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/history/<sxl>/<code>/<channel>
+rsmp4/<country>/<organization>/<system>/<node>/history/<sxl>/<code>[/<channel>]
 
 rsmp4/dk/kk/ag/central/history/tlc/groups/hourly     # hourly signal group data
-rsmp4/dk/kk/ag/central/history/tlc/plan/default       # current plan
+rsmp4/dk/kk/ag/central/history/tlc/plan              # main channel for the current plan
 rsmp4/dk/kk/ag/central/history/traffic/count/hourly  # hourly traffic counts
 ```
 
-The requesting node MUST use the same SXL, code and channel as the
-fetch request. The service validates the Response Topic as specified in [Fetch](fetch.md#mqtt-properties).
+The History topic MUST use the same SXL, code and optional channel name as
+the Fetch topic. Both topics MUST omit the channel level for the main channel.
+The service validates the Response Topic as specified in [Fetch](fetch.md#mqtt-properties).
 
 ## MQTT Properties
 
