@@ -7,7 +7,7 @@ permalink: /messages/fetch/
 
 # Fetch
 
-A node sends a fetch request to retrieve status data for a specific time
+A node sends a fetch request to retrieve status data for a time or sequence
 range. Levels 2–5 identify the node handling the request.
 It replies with [History](history.md) messages on the Response Topic
 supplied by the requesting node.
@@ -41,8 +41,12 @@ Fetch uses MQTT 5 Request/Response:
 - The requesting node MUST set **Correlation Data** to a unique identifier for the
   request. The responding node MUST echo this value in every history message it publishes
   in response.
-- The responding node MUST ignore a fetch if the Response Topic lacks the
-  `rsmp4/` prefix. Otherwise it uses the supplied topic verbatim.
+- The service MUST ignore requests with missing or empty Correlation Data
+  or a malformed Response Topic. It MUST verify the `rsmp4/` prefix, four
+  node levels, `history` type and exact SXL, code and channel match.
+- Each request MUST have an independent response, even for overlapping
+  ranges. The service MUST use that request's Response Topic and Correlation
+  Data for every part of its response.
 
 | Property | Value |
 |---|---|
@@ -53,26 +57,36 @@ Fetch uses MQTT 5 Request/Response:
 
 ## Payload
 
-Timestamps MUST be encoded as ISO 8601 strings.
+The manager MUST select one range. The lower bound is inclusive and the
+upper bound exclusive. The service takes a snapshot of the buffer when it
+accepts the request. The lower bound MUST precede the upper bound.
+
+### Time range
 
 ```json
-{
-  "from": "2026-02-19T08:00:00Z",
-  "to":   "2026-02-19T10:00:00Z"
-}
+{"from": "2026-02-19T08:00:00Z", "to": "2026-02-19T10:00:00Z", "baseline": true}
 ```
 
-| Field | Type | Description |
-|---|---|---|
-| `from` | ISO 8601 timestamp | Start of requested time range (inclusive) |
-| `to` | ISO 8601 timestamp | End of requested time range (exclusive) |
+Select entries by their original `ts`. Timestamps MUST be ISO 8601 strings
+with a UTC offset. Either bound may be omitted to reach the corresponding
+edge of the buffer. At least one bound is required.
 
-## Fetching Event Updates
+### Sequence range
 
-If no periodic update occurred in the requested time window, the response
-may contain only event updates. The responding node returns the data in its
-buffer for that window. The requesting node can fetch earlier data if it
-needs a periodic update to establish a baseline.
+```json
+{"stream": "a73f42", "from_seq": 101, "to_seq": 105}
+```
+
+All three fields are required. Both bounds MUST be positive integers.
+This example retrieves entries 101 through 104 of the specified stream.
+
+### Baseline
+
+With either range the manager MAY set `baseline` (boolean, default false).
+If the first matching entry is partial and `baseline` is true, the service
+MUST prepend the nearest preceding full entry and all intervening entries
+of that stream. If unavailable, return the matching entries and report
+`baseline_unavailable`. An empty selection stays empty.
 
 ## Stopped Channels
 

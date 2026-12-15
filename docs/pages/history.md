@@ -19,8 +19,7 @@ rsmp4/dk/kk/ag/central/history/traffic/count/hourly  # hourly traffic counts
 ```
 
 The requesting node MUST use the same SXL, code and channel as the
-fetch request. The responding node uses the supplied Response Topic verbatim
-under the `rsmp4/` prefix.
+fetch request. The service validates the Response Topic as specified in [Fetch](fetch.md#mqtt-properties).
 
 ## MQTT Properties
 
@@ -46,7 +45,6 @@ The array MUST always be present; it MAY be empty.
       "stream": "a73f42",
       "ts":      "2026-02-19T08:00:00Z",
       "full": true,
-      "next_ts": "2026-02-19T08:00:05Z",
       "values":  {"vehicles.sum": 42},
       "seq":     101
     },
@@ -54,7 +52,6 @@ The array MUST always be present; it MAY be empty.
       "stream": "a73f42",
       "ts":      "2026-02-19T08:00:05Z",
       "full": true,
-      "next_ts": "2026-02-19T08:00:10Z",
       "values":  {"vehicles.sum": 42},
       "seq":     102
     }
@@ -67,9 +64,8 @@ The array MUST always be present; it MAY be empty.
 
 | Field | Type | Description |
 |---|---|---|
-| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `stream`, `full`, `ts`, `next_ts`, `values`, and `seq`. |
+| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `stream`, `full`, `ts`, `values`, and `seq`. |
 | `ts` | ISO 8601 timestamp | Original recording time on the device |
-| `next_ts` | ISO 8601 timestamp or null | Timestamp of the next event in the buffer. `null` on the last entry when no subsequent event exists yet. |
 | `full` | boolean | Required. True for a complete channel snapshot, false for a partial update |
 | `values` | object | Status attributes, identical in schema to live channel output |
 | `stream` | string | Identifier of the original [status stream](status.md#stream-and-sequence) |
@@ -86,6 +82,23 @@ allowing the requesting node to locate each entry in the data series.
 Consumers MUST use `ts` to position history messages in the time series, not
 the MQTT message arrival time.
 
+## Completion and availability
+
+The service MUST return selected entries in recording order and finish
+each request independently with exactly one `complete: true` message.
+Earlier messages carry `complete: false`. Completion means the response
+has ended. The final message MUST include a `result` string.
+
+| Result | Meaning |
+|---|---|
+| `ok` | Selection succeeded, possibly with zero entries |
+| `expired` | The range reaches evicted data or a stream no longer available. Return any available entries |
+| `baseline_unavailable` | The requested baseline is missing. This takes precedence over `expired` |
+| `unsupported` | History is disabled for this channel |
+| `unknown_channel` | No such channel exists |
+| `invalid` | Invalid range or payload |
+| `error` | The service could not complete the request |
+
 ## Empty Response
 
 If no data is available for the requested range, the node MUST send a single
@@ -94,7 +107,8 @@ message with `complete: true` and an empty `entries` array:
 ```json
 {
   "entries": [],
-  "complete": true
+  "complete": true,
+  "result": "ok"
 }
 ```
 
