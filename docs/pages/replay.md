@@ -83,6 +83,7 @@ The array MUST always be present; it MAY be empty.
 {
   "entries": [
     {
+      "stream": "a73f42",
       "ts":      "2026-02-19T08:00:00Z",
       "full": true,
       "next_ts": "2026-02-19T09:00:00Z",
@@ -90,6 +91,7 @@ The array MUST always be present; it MAY be empty.
       "seq":     101
     },
     {
+      "stream": "a73f42",
       "ts":      "2026-02-19T09:00:00Z",
       "full": true,
       "next_ts": "2026-02-19T10:00:00Z",
@@ -107,6 +109,7 @@ Final message with a single entry:
 {
   "entries": [
     {
+      "stream": "a73f42",
       "ts":      "2026-02-19T08:15:06Z",
       "full": true,
       "next_ts": null,
@@ -131,11 +134,12 @@ publish a single message to signal completion:
 
 | Field | Type | Description |
 |---|---|---|
-| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `full`, `ts`, `next_ts`, `values`, and `seq`. |
+| `entries` | array | Array of event objects. MUST be present; MAY be empty. Each entry contains `stream`, `full`, `ts`, `next_ts`, `values`, and `seq`. |
 | `ts` | ISO 8601 timestamp | Original recording time on the device |
 | `next_ts` | ISO 8601 timestamp or null | Timestamp of the next event in the buffer. `null` on the last entry when no subsequent event exists yet. |
 | `full` | boolean | Required. True for a complete channel snapshot, false for a partial update |
 | `values` | object | Status attributes, identical in schema to live channel output |
+| `stream` | string | Identifier of the original [status stream](status.md#stream-and-sequence) |
 | `seq` | integer | Original sequence number from the status channel — continuous with live messages |
 | `done` | boolean | `true` on the final message in the replay sequence. Omitted on non-final messages. The consumer MUST wait for this before deciding whether to fetch missing data. |
 | `beginning` | boolean | `true` on the first message if the first entry sent is the oldest entry in the node's buffer — there is no earlier data (optional, included only when true) |

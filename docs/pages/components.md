@@ -61,6 +61,7 @@ payload for signal groups includes per-component data in `values`:
 {
   "entries": [
     {
+      "stream": "a73f42",
       "ts": "2026-02-24T10:00:00.000Z",
       "full": true,
       "values": {

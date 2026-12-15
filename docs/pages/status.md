@@ -76,12 +76,14 @@ one entry; a batched message (when `batch_interval` is configured) has multiple.
 {
   "entries": [
     {
+      "stream": "a73f42",
       "ts": "2026-02-24T10:00:00.000Z",
       "full": true,
       "values": {"signalgroupstatus": {"sg/1": "G", "sg/2": "r"}, "cyclecounter": 42},
       "seq": 123
     },
     {
+      "stream": "a73f42",
       "ts": "2026-02-24T10:00:02.000Z",
       "full": false,
       "values": {"signalgroupstatus": {"sg/1": "r"}, "cyclecounter": 44},
@@ -97,10 +99,23 @@ one entry; a batched message (when `batch_interval` is configured) has multiple.
 | `ts` | ISO 8601 timestamp | The exact time the event occurred |
 | `full` | boolean | Required. True for a complete channel snapshot, false for a partial update |
 | `values` | object | Status attributes |
+| `stream` | string | Identifier of the original [status stream](status.md#stream-and-sequence) |
 | `seq` | integer | Sequence number, incremented for each event |
 
-The sequence number allows consumers to detect gaps (missed messages). The
-sequence counter resets to zero when a channel is (re)started.
+### Stream and Sequence
+
+The service MUST assign a unique non-empty `stream` string whenever it
+initialises a channel counter. Sequence numbers start at 1 and increment
+once per recorded entry before batching. The first entry of a new stream
+MUST be full. A service that loses its counter MUST start a new stream.
+Reconnecting, pausing publication and renewing a lease preserve the counter
+and stream while the service retains its state.
+
+The channel topic, stream and sequence number together identify an entry.
+Replay and History MUST preserve those fields across retransmissions.
+Managers MUST ignore duplicates and detect gaps only within a stream.
+A new stream needs its own baseline. Buffered entries can span several
+streams, so each entry carries its own identifier.
 
 Channels without a `batch_interval` publish one entry per message. Channels
 with a `batch_interval` accumulate events and flush them together, reducing
