@@ -8,13 +8,11 @@ permalink: /messages/status/
 # Status
 A node sends status messages to inform consumers about changes.
 
-The type of status is identified by a status code.
-
 Status data is delivered via channels. Every status code must define at least one channel.
 
-A channel defines a deliver mechanism for a status, including:
+A channel defines how the node delivers a status. Its configuration includes the following settings.
 
-- **Code**: module and status code, e.g. `tlc.groups`
+- **SXL and code** identify the status, e.g. SXL `tlc` and code `groups`.
 - **Attributes**: which attributes to include, and their type (Send on Change or Send Along) and aggregation (sum, min, max, average, etc.)
 - **Periodic interval**: interval for periodic updates
 - **Event rate**: how event updates are triggered (on change, or at an interval)
@@ -30,13 +28,13 @@ channels for a status are stopped, no data is published for that status.
 A status is not required to have any channel that defaults to on. Some data like high-frequency signal groups) may default to off and only be published when explicitly started by a consumer.
 
 ```mermaid
-graph LR
-A[Service]-->|.../tlc.groups/live| Broker
-A[Service] -->|.../tlc.traffic/hourly| Broker
-Broker-->|.../tlc.groups/live| B[Manager A]
-Broker-->|.../tlc.traffic/hourly| B[Manager A]
-Broker -->|.../tlc.groups/live| C[Manager B]
-Broker -->|.../tlc.traffic/hourly| D[Manager C]
+graph TD
+A[Service]-->|dk/kk/ag/10.02/status/tlc/groups/live| Broker
+A[Service] -->|dk/kk/ag/10.02/status/traffic/count/hourly| Broker
+Broker-->|dk/kk/ag/10.02/status/tlc/groups/live| B[Manager A]
+Broker-->|dk/kk/ag/10.02/status/traffic/count/hourly| B[Manager A]
+Broker -->|dk/kk/ag/10.02/status/tlc/groups/live| C[Manager B]
+Broker -->|dk/kk/ag/10.02/status/traffic/count/hourly| D[Manager C]
 ```
 
 Multiple consumers benefit from the same published data without additional load on the device, thanks to MQTT's pub/sub fan-out.
@@ -44,29 +42,27 @@ Multiple consumers benefit from the same published data without additional load 
 ## Topic Path
 
 ```
-<node>/status/<code>/<channel>
+<country>/<organization>/<system>/<node>/status/<sxl>/<code>[/<channel>]
 ```
 
-When a status has only a single channel, the channel name may be omitted:
+A status with a single channel MAY omit the channel name. If omitted, the
+corresponding `channel`, `throttle`, `fetch` and `history` topics MUST also
+omit it.
 
 ```
-<node>/status/<code>
+dk/kk/ag/10.02/status/tlc/groups/live       # live signal group status
+dk/kk/ag/10.02/status/tlc/groups/hourly     # hourly signal group status
+dk/kk/ag/10.02/status/tlc/plan              # current plan, channel omitted
+dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
 ```
 
-When the channel name is omitted in the status topic, it MUST also be omitted in the corresponding `channel`, `fetch`, and `history` topics.
+### Subscription Patterns
 
-Examples:
 ```
-45fe/status/tlc.groups/live            # live channel of signal group status
-45fe/status/tlc.groups/hourly          # hourly aggregated signal group status
-45fe/status/tlc.plan                   # current plan (single channel, name omitted)
-45fe/status/traffic.count/hourly       # hourly traffic data
+dk/kk/ag/10.02/status/tlc/groups/#  # all channels for signal group status
+dk/kk/ag/10.02/status/#             # all statuses from one node
++/+/+/+/status/#                    # all statuses from all nodes
 ```
-
-Subscription patterns:
-- `45fe/status/tlc.groups/#` — all channels for signal group status
-- `45fe/status/#` — all status data for a device
-- `+/status/#` — all status data from all devices
 
 ## Payload
 

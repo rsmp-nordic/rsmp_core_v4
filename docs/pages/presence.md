@@ -6,45 +6,50 @@ permalink: /messages/presence/
 ---
 
 # Presence
-Used when nodes come online or go offline.
+
+A node publishes its availability on a topic consisting of its four-level
+node ID and the message type.
 
 ```
-<node>/presence
-```
-
-Examples:
-```
-45fe/presence
+<country>/<organization>/<system>/<node>/presence
 ```
 
 ## Connect
-After connecting, a node publishes to `<node>/presence`, with a payload that indicates it's online: 
+
+After connecting, the node publishes its online state.
 
 ```mermaid
- graph LR;
-      A[Device 65a3]-->|.../65a3/presence: online| Broker;
-      Broker-->|.../65a3/presence: online| Supervisor;
+graph TD
+    A[Node 10.02] -->|dk/kk/ag/10.02/presence: online| Broker
+    Broker -->|dk/kk/ag/10.02/presence: online| B[Subscribing node]
 ```
 
 ## Disconnect
-A graceful disconnect (e.g. if the device chooses to power down to to a low battery, or a manual shutdown) can be handled by the device posting to `<node>/presence`, then disconnecting.
+
+Before a graceful disconnect, the node can publish its shutdown state.
 
 ```mermaid
- graph LR;
-      A[Device 65a3]-->|.../65a3/presence: shutdown| Broker
-      Broker-->|.../65a3/presence: shutdown| Supervisor;
+graph TD
+    A[Node 10.02] -->|dk/kk/ag/10.02/presence: shutdown| Broker
+    Broker -->|dk/kk/ag/10.02/presence: shutdown| B[Subscribing node]
 ```
 
-An unexpected disconnect is handled using Last Will. When connecting to the broker, the site set Last Will and Testament (LWT), which will be published by the broker on behalf of the site, in case he site is disconnected. The topic `<node>/presence` is used, with a payload indicating that the site was disconnected unexpectedly:
+When connecting, the node sets a [Last Will](https://www.hivemq.com/blog/mqtt-essentials-part-9-last-will-and-testament/)
+on the same presence topic. The broker publishes it if the node disconnects
+unexpectedly.
 
 ```mermaid
- graph LR;
-      A[Device 65a3]
-      Broker-->|.../65a3/presence: offline| Supervisor;
+graph TD
+    Broker -->|dk/kk/ag/10.02/presence: offline| B[Subscribing node]
 ```
-
-More about Last Will:
-https://www.hivemq.com/blog/mqtt-essentials-part-9-last-will-and-testament/
 
 ## Retained messages
-Messages publishing to `<node>/presence` should be retained. When a node connects, and wants the status of other nodes, it subscribes `+/presence` (for a region). It will then immediately get the latest presence known by the broker, for all nodes.
+
+Presence messages SHOULD be retained so that a new subscriber immediately
+receives the last known state of each matching node.
+
+```
+dk/kk/ag/10.02/presence  # one node
+dk/kk/ag/+/presence      # all nodes in the system
++/+/+/+/presence         # all nodes
+```

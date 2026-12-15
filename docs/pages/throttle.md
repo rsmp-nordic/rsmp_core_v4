@@ -10,19 +10,16 @@ Throttle messages control channel runtime state (start/stop) for a specific
 channel on a node.
 
 ```
-<node>/throttle/<code>/<channel>
+<country>/<organization>/<system>/<node>/throttle/<sxl>/<code>[/<channel>]
 ```
 
-Examples:
-```
-45fe/throttle/tlc.groups/live      # start/stop live signal group channel
-45fe/throttle/traffic.volume/5s    # start/stop 5s traffic channel
-```
-
-For single-channel statuses, the channel name can be omitted:
+Use the SXL, code and optional channel from the corresponding [status](status.md)
+topic.
 
 ```
-45fe/throttle/tlc.plan
+dk/kk/ag/10.02/throttle/tlc/groups/live    # live signal group channel
+dk/kk/ag/10.02/throttle/traffic/volume/5s  # five-second traffic channel
+dk/kk/ag/10.02/throttle/tlc/plan           # current plan, channel omitted
 ```
 
 Payload:
@@ -39,10 +36,12 @@ Rules:
 - QoS: `1`
 - Retain: `false`
 
-Throttle commands trigger channel state updates on corresponding channel topics:
+A throttle command triggers a [channel state update](channel.md). Only the
+message type changes between these topics.
 
 ```
-<node>/channel/<code>/<channel>
+dk/kk/ag/10.02/throttle/tlc/groups/live  # request to start or stop
+dk/kk/ag/10.02/channel/tlc/groups/live   # resulting channel state
 ```
 
 ## Behavior
@@ -54,16 +53,16 @@ Starting a channel causes the node to begin publishing data to the broker,
 even if no consumers are yet subscribed:
 
 ```mermaid
-graph LR
-A[Service] -->|.../tlc.groups/live| Broker
+graph TD
+A[Service] -->|dk/kk/ag/10.02/status/tlc/groups/live| Broker
 ```
 
 Consumers subscribe to the status topic path to receive data from the broker:
 
 ```mermaid
-graph LR
-A[Service] -->|.../tlc.groups/live| Broker
-Broker -->|.../tlc.groups/live| B[Manager]
+graph TD
+A[Service] -->|dk/kk/ag/10.02/status/tlc/groups/live| Broker
+Broker -->|dk/kk/ag/10.02/status/tlc/groups/live| B[Manager]
 ```
 
 Stopping a channel causes the node to stop publishing. Consumers will no longer
@@ -71,5 +70,5 @@ receive data even if they remain subscribed. The node publishes an empty retaine
 message to clear stale data from the broker.
 
 When a node connects, it MUST republish the current channel state for all
-configured channels to their `<node>/channel/<code>/<channel>` topics, so
-supervisors can recover state immediately from retained messages.
+configured channels to the corresponding `channel` topics, so
+subscribers can recover state immediately from retained messages.

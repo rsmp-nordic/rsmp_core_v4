@@ -5,15 +5,16 @@ nav_order: 2
 permalink: /messages/command/
 ---
 
-## Command
-```
-<node>/command/<code>
-```
+# Command
 
-Examples:
+The first four levels identify the node that executes the command. The SXL
+and code identify the operation.
+
 ```
-45fe/command/tlc.plan.set       # set signal plan on node 45fe
-45fe/command/sensor.reset       # reset a detector on node 45fe
+<country>/<organization>/<system>/<node>/command/<sxl>/<code>
+
+dk/kk/ag/10.02/command/tlc/plan.set  # set signal plan
+dk/kk/ag/10.03/command/sensor/reset  # reset a detector
 ```
 
 The payload contains the command parameters. When a command targets a specific
@@ -30,8 +31,12 @@ When the command applies to the node as a whole, the `component` field is
 omitted.
 
 ## Result
-The result is returned to the supervisor by publishing to the Response Topic set in the message.
-The response topic MUST include the id of the supervisor sending the command.
 
-For example, when a supervisor with id 22ba sends the command `45fe/command/tlc.plan.set`, the response topic MUST be set to `22ba/result/tlc.plan.set`. The site publishes the result to this topic.
+The requesting node MUST set the MQTT Response Topic to its own four-level node ID
+followed by `result` and the same SXL and code as the command. The responding
+node publishes the [result](result.md) to that topic.
 
+```
+dk/kk/ag/10.02/command/tlc/plan.set   # command sent to the controller
+dk/kk/ag/central/result/tlc/plan.set  # response sent to the requesting node
+```

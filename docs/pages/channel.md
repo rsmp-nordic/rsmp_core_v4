@@ -9,21 +9,16 @@ permalink: /messages/channel/
 Channel messages publish channel state updates, ie. when a channel turns on or off.
 
 ```
-<node>/channel/<code>/<channel>
+<country>/<organization>/<system>/<node>/channel/<sxl>/<code>[/<channel>]
 ```
 
-If only one channel is configured fo the code, the channel name can be omitted:
+Use the SXL, code and optional channel from the corresponding [status](status.md)
+topic.
 
 ```
-<node>/channel/<code>
-```
-
-
-Examples:
-```
-45fe/channel/tlc.groups/live      # state for live channel of signal groups
-45fe/channel/tlc.groups/hourly    # state for hourly channel of signal groups
-45fe/channel/tlc.plan             # state for current plan (single channel, name omitted)
+dk/kk/ag/10.02/channel/tlc/groups/live    # live signal group channel
+dk/kk/ag/10.02/channel/tlc/groups/hourly  # hourly signal group channel
+dk/kk/ag/10.02/channel/tlc/plan           # current plan, channel omitted
 ```
 
 Payload:
@@ -38,7 +33,7 @@ Payload:
 - Retain: `true`
 
 Each channel topic keeps the latest known state as a retained message, so
-supervisors can recover channel state immediately after subscribing.
+subscribers can recover channel state immediately after subscribing.
 
 Runtime control is performed via [Throttle](throttle.md) messages.
 
@@ -50,19 +45,22 @@ A node publishes channel state:
 - when the node connects (republish current state for all channels)
 
 ## Discovery
-Supervisors discover available channels by subscribing to retained channel topics:
+Nodes discover available channels by subscribing to retained channel topics:
 
 ```
-<node>/channel/#
+<country>/<organization>/<system>/<node>/channel/#
 ```
 
 Because channel state messages are retained, a subscriber immediately receives
 the latest known state for each channel on connect.
 
-Subscription patterns:
-- `45fe/channel/#` — all channel states for a device
-- `45fe/channel/tlc.groups/#` — all channel states for signal group status
-- `+/channel/#` — all channel states from all devices
+### Subscription Patterns
+
+```
+dk/kk/ag/10.02/channel/#             # all channel states from one node
+dk/kk/ag/10.02/channel/tlc/groups/#  # all channels for signal group status
++/+/+/+/channel/#                    # all channel states from all nodes
+```
 
 ## Replay
 A channel can be configured to buffer published data locally and replay it on

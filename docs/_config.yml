@@ -37,6 +37,8 @@ plugins:
 
 sass:
   quiet_deps: true
+  # Just the Docs still uses @import in its top-level stylesheets.
+  silence_deprecations: [import]
 
 # Exclude from processing.
 # The following items will not be processed, by default.
