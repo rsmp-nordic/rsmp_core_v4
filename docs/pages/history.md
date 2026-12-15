@@ -7,8 +7,9 @@ permalink: /messages/history/
 
 # History
 
-The node handling a [fetch](fetch.md) publishes history messages to the
-MQTT Response Topic supplied by the requesting node. Levels 2–5 identify the requesting node.
+The optional [history service](history-service.md) replies to a
+[Fetch](fetch.md) request on the MQTT Response Topic supplied by the
+manager. Levels 2–5 identify the requesting manager.
 
 ```
 rsmp4/<country>/<organization>/<system>/<node>/history/<sxl>/<code>[/<channel>]
@@ -72,8 +73,8 @@ The array MUST always be present; it MAY be empty.
 | `stream` | string | Identifier of the original [status stream](status.md#stream-and-sequence) |
 | `seq` | integer | Original sequence number from the status channel |
 | `complete` | boolean | `true` on the final message in the response |
-| `beginning` | boolean | `true` on the first message if the first entry sent is the oldest entry in the node's buffer — there is no earlier data (optional, included only when true) |
-| `end` | boolean | `true` on the final message if the last entry sent is the newest entry in the node's buffer — there is no later data (optional, included only when true) |
+| `beginning` | boolean | `true` on the first message if the first entry sent is the oldest entry in the archive — there is no earlier data (optional, included only when true) |
+| `end` | boolean | `true` on the final message if the last entry sent is the newest entry in the archive — there is no later data (optional, included only when true) |
 
 `complete`, `beginning`, and `end` apply to the message as a whole, not to individual entries.
 
@@ -102,8 +103,9 @@ has ended. The final message MUST include a `result` string.
 
 ## Empty Response
 
-If no data is available for the requested range, the node MUST send a single
-message with `complete: true` and an empty `entries` array:
+If the history service has no entries to return, it MUST send a single
+message with `complete: true`, an empty `entries` array and the applicable
+`result`. A successful request for an interval with no entries looks like this.
 
 ```json
 {

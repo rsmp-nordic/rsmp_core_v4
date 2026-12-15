@@ -7,10 +7,10 @@ permalink: /messages/fetch/
 
 # Fetch
 
-A node sends a fetch request to retrieve status data for a time or sequence
-range. Levels 2–5 identify the node handling the request.
-It replies with [History](history.md) messages on the Response Topic
-supplied by the requesting node.
+A manager sends a Fetch request to retrieve entries for a time or sequence
+range. Levels 2–5 identify the producer of the status data. The optional
+[history service](history-service.md) replies with [History](history.md)
+messages on the Response Topic supplied by the manager.
 
 ```
 rsmp4/<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>[/<channel>]
@@ -59,8 +59,8 @@ Fetch uses MQTT 5 Request/Response:
 ## Payload
 
 The manager MUST select one range. The lower bound is inclusive and the
-upper bound exclusive. The service takes a snapshot of the buffer when it
-accepts the request. The lower bound MUST precede the upper bound.
+upper bound exclusive. The service selects from the archive as it exists
+when it accepts the request. The lower bound MUST precede the upper bound.
 
 ### Time range
 
@@ -70,7 +70,7 @@ accepts the request. The lower bound MUST precede the upper bound.
 
 Select entries by their original `ts`. Timestamps MUST be ISO 8601 strings
 with a UTC offset. Either bound may be omitted to reach the corresponding
-edge of the buffer. At least one bound is required.
+edge of the archive. At least one bound is required.
 
 ### Sequence range
 
@@ -91,15 +91,21 @@ of that stream. If unavailable, return the matching entries and report
 
 ## Stopped Channels
 
-Fetch requests are valid even if the target channel is currently in a `stopped` state. The node will return any buffered data that falls within the requested time range.
+A manager can fetch archived entries for a stopped channel. The request
+does not start publication.
 
-## Node Subscription
+## Fetch subscriptions
 
-Nodes MUST subscribe to their own fetch topic on connect:
+The history service MUST subscribe to the Fetch topics it handles. A
+service responsible for all channels of a producer can use a single filter.
 
 ```
 rsmp4/<country>/<organization>/<system>/<node>/fetch/#
 ```
+
+A dedicated historian uses the producer's node ID in this filter. A
+producer that delegates all history requests or provides no history
+service has no obligation to subscribe to Fetch topics.
 
 ## Relationship to Replay
 

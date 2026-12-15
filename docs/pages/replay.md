@@ -27,9 +27,9 @@ While a node is offline, channels stop publishing to the broker. If the node
 buffers status data locally during the outage, it can replay that data to
 consumers once reconnected.
 
-Replay covers the gap while the producer was offline. A consumer that
-missed the replay must retrieve the missing data via a [Fetch](fetch.md)
-request.
+Replay operates independently of the optional [history service](history-service.md).
+If history is available, a manager that missed the replay can request
+the missing entries with [Fetch](fetch.md).
 
 ## Channel State During Replay
 
@@ -154,7 +154,7 @@ Consumers MAY detect dropped replay messages by checking for gaps in `seq`.
 
 ## Interrupted Replay
 
-If a node goes offline again during replay, the replay is abancompleted without
+If a node goes offline again during replay, the replay is abandoned without
 sending `complete: true`. On the next reconnect the node resumes replay from
 where it left off — it MUST NOT re-send messages it has already replayed.
 Sequence numbers continue forward uninterrupted.

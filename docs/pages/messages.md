@@ -29,7 +29,7 @@ The service replies using the manager's node ID.
 | [Channel](channel.md) | `rsmp4/<node-id>/channel/<sxl>/<code>[/<channel>]` | Service |
 | [Throttle](throttle.md) | `rsmp4/<node-id>/throttle/<sxl>/<code>[/<channel>]` | Service |
 | [Replay](replay.md) | `rsmp4/<node-id>/replay/<sxl>/<code>[/<channel>]` | Service |
-| [Fetch](fetch.md) | `rsmp4/<node-id>/fetch/<sxl>/<code>[/<channel>]` | Service |
+| [Fetch](fetch.md) | `rsmp4/<node-id>/fetch/<sxl>/<code>[/<channel>]` | Status producer |
 | [History](history.md) | `rsmp4/<node-id>/history/<sxl>/<code>[/<channel>]` | Manager |
 | [Command](command.md) | `rsmp4/<node-id>/command/<sxl>/<code>` | Service |
 | [Result](result.md) | `rsmp4/<node-id>/result/<sxl>/<code>` | Manager |
@@ -38,6 +38,10 @@ The service replies using the manager's node ID.
 The SXL and code identify the same operation in a command and its result.
 For status data, the SXL and code identify the status across all related
 message types. The channel distinguishes different deliveries of that status.
+
+Fetch and History are optional per channel. A separate
+[history service](history-service.md) can answer requests on behalf of the
+status producer.
 
 [Component](components.md) identifiers belong in the payload. One message
 can carry data for multiple components.

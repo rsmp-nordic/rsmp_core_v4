@@ -212,9 +212,11 @@ identify a full entry.
 A retained snapshot describes the state at `ts`. A later partial update
 leaves that snapshot unchanged. A new manager MUST treat it as last known
 state until it has applied all intervening updates or received a fresh full
-entry. If a sequence gap occurs, the manager MUST recover the missing entries
-using [Fetch](fetch.md) or wait for the next full entry before treating the
-state as current. A manager MUST NOT apply a partial update without a baseline.
+entry. After a gap, a manager MUST recover the missing entries or wait
+for a new full entry before treating the state as current. If the channel
+has a [history service](history-service.md), the manager can request the
+missing entries using [Fetch](fetch.md). A manager MUST NOT apply a partial
+update without a baseline.
 
 ## QoS
 

@@ -29,10 +29,11 @@ For `dk/kk/ag/10.02`, the country is `dk`, the organization is `kk`, the
 system is `ag` and the local node identifier is `10.02`. Two systems can
 use the same local identifier without sharing a topic.
 
-A node uses the same ID in both roles. For a [command](command.md) or
-[fetch](fetch.md), the ID after `rsmp4/` identifies the node handling the
-request. In the MQTT Response Topic, the ID after `rsmp4/` identifies the
-requesting node.
+A node uses the same ID in both roles. A [Command](command.md) topic
+identifies the node handling the command. A [Fetch](fetch.md) topic
+identifies the node that produced the status data, even when a separate
+[history service](history-service.md) answers the request. In both cases,
+the MQTT Response Topic identifies the requesting node.
 
 The TLC receives the first command and the second result under `rsmp4/dk/kk/ag/10.02/`.
 
