@@ -6,53 +6,49 @@ permalink: /messages/fetch/
 ---
 
 # Fetch
-A supervisor sends a fetch message to request status data for a specific time
-range from a node. The node responds with [History](history.md) messages
-published directly to the requesting supervisor.
+
+A node sends a fetch request to retrieve status data for a specific time
+range. The first four levels identify the node handling the request.
+It replies with [History](history.md) messages on the Response Topic
+supplied by the requesting node.
 
 ```
-<node>/fetch/<code>/<channel>
+<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>[/<channel>]
 ```
 
-If the channel name is omitted in the corresponding status topic, it MUST also be omitted here:
+The SXL, code and optional channel MUST match the corresponding [status](status.md)
+topic. If that topic omits the channel, the fetch MUST also omit it.
 
 ```
-<node>/fetch/<code>
-```
-
-Examples:
-```
-45fe/fetch/tlc.groups/hourly              # fetch hourly signal group data from node 45fe
-45fe/fetch/tlc.plan                       # fetch current plan (single channel, name omitted)
-45fe/fetch/traffic.count/hourly           # fetch hourly traffic data
+dk/kk/ag/10.02/fetch/tlc/groups/hourly     # hourly signal group data
+dk/kk/ag/10.02/fetch/tlc/plan              # current plan, channel omitted
+dk/kk/ag/10.02/fetch/traffic/count/hourly  # hourly traffic counts
 ```
 
 ## Purpose
 
-Fetch allows a supervisor to retrieve status data it missed.
-
-Unlike [Replay](replay.md), which is producer-initiated and broadcasts to all
-connected supervisors, fetch is consumer-initiated and routes the response to
-the requesting supervisor only.
+A node can fetch data it missed, for example while disconnected from the
+broker. [Replay](replay.md) delivers buffered data to subscribers when the
+producer reconnects. A fetch directs the response to the requesting node.
 
 ## MQTT Properties
 
 Fetch uses MQTT 5 Request/Response:
 
-- The supervisor MUST set the **Response Topic** to `<supervisor>/history/<code>/<channel>`,
-  where `code` and `channel` match those in the fetch topic path.
-- The supervisor MUST set **Correlation Data** to a unique identifier for the
-  request. The node MUST echo this value in every history message it publishes
+- The requesting node MUST set the **Response Topic** to its own four-level node ID
+  followed by `history` and the same SXL, code and optional channel as the fetch.
+- The requesting node MUST set **Correlation Data** to a unique identifier for the
+  request. The responding node MUST echo this value in every history message it publishes
   in response.
-- The node treats the Response Topic as an opaque return address and publishes
+- The responding node treats the Response Topic as an opaque return address and publishes
   to it verbatim without validation.
 
 | Property | Value |
 |---|---|
 | QoS | `1` |
 | Retain | `false` |
-| Response Topic | `<supervisor>/history/<code>/<channel>` |
-| Correlation Data | Set by supervisor |
+| Response Topic | `dk/kk/ag/central/history/traffic/count/hourly` for the hourly traffic count example |
+| Correlation Data | Set by the requesting node |
 
 ## Payload
 
@@ -72,11 +68,10 @@ Timestamps MUST be encoded as ISO 8601 strings.
 
 ## Fetching Event Updates
 
-When a supervisor fetches a time window, it might receive only event updates
-if no periodic update occurred in that window. The node returns whatever is
-in its buffer for the requested range. The supervisor is responsible for
-fetching further back in time to find a periodic update if it needs to
-establish a baseline state.
+If no periodic update occurred in the requested time window, the response
+may contain only event updates. The responding node returns the data in its
+buffer for that window. The requesting node can fetch earlier data if it
+needs a periodic update to establish a baseline.
 
 ## Stopped Channels
 
@@ -87,7 +82,7 @@ Fetch requests are valid even if the target channel is currently in a `stopped` 
 Nodes MUST subscribe to their own fetch topic on connect:
 
 ```
-<node>/fetch/#
+<country>/<organization>/<system>/<node>/fetch/#
 ```
 
 ## Relationship to Replay
@@ -96,7 +91,7 @@ Fetch and replay are complementary:
 
 | | Replay | Fetch |
 |---|---|---|
-| Initiated by | Producer (node) | Consumer (supervisor) |
-| Triggered | Automatically on reconnect | Explicitly by supervisor |
-| Recipients | All connected supervisors | Requesting supervisor only |
-| Use case | Fill gap after device outage | Fill gap after supervisor outage or data loss |
+| Initiated by | Producer | Consumer |
+| Triggered | Automatically on reconnect | Explicitly by the requesting node |
+| Recipients | Subscribers to the replay topic | Requesting node |
+| Use case | Fill gap after producer outage | Fill gap after consumer outage or data loss |

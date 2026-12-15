@@ -11,13 +11,10 @@ it collected while disconnected. Replay data is published to dedicated replay
 topics, separate from live status topics.
 
 ```
-<node>/replay/<code>/<channel>
-```
+<country>/<organization>/<system>/<node>/replay/<sxl>/<code>/<channel>
 
-Examples:
-```
-45fe/replay/tlc.groups/hourly           # replay of hourly signal group data
-45fe/replay/traffic.count/hourly        # replay of hourly traffic data
+dk/kk/ag/10.02/replay/tlc/groups/hourly     # replay of hourly signal group data
+dk/kk/ag/10.02/replay/traffic/count/hourly  # replay of hourly traffic data
 ```
 
 ## Purpose
@@ -26,10 +23,9 @@ While a node is offline, channels stop publishing to the broker. If the node
 buffers status data locally during the outage, it can replay that data to
 consumers once reconnected.
 
-Replay covers the gap between the node going offline and coming back online.
-Supervisors that were online during the outage will receive the data. Supervisors
-that were themselves offline during the outage and missed the replay must retrieve
-missing data via a [Fetch](fetch.md) request.
+Replay covers the gap while the producer was offline. A consumer that
+missed the replay must retrieve the missing data via a [Fetch](fetch.md)
+request.
 
 ## Channel State During Replay
 
@@ -50,12 +46,12 @@ On reconnect, the node:
    `{"done": true}` immediately.
 
 ```
-45fe/presence                          →  online
-45fe/status/tlc.groups/live            →  (live — seq=151, current state)
-45fe/replay/tlc.groups/hourly          →  (buffered t=08:00, seq=101)
-45fe/replay/tlc.groups/hourly          →  (buffered t=09:00, seq=102)
-45fe/status/tlc.groups/live            →  (live — seq=152, interleaved)
-45fe/replay/tlc.groups/hourly          →  (buffered t=10:00, seq=103, done=true)
+dk/kk/ag/10.02/presence                  →  online
+dk/kk/ag/10.02/status/tlc/groups/live    →  (live — seq=151, current state)
+dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=08:00, seq=101)
+dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=09:00, seq=102)
+dk/kk/ag/10.02/status/tlc/groups/live    →  (live — seq=152, interleaved)
+dk/kk/ag/10.02/replay/tlc/groups/hourly  →  (buffered t=10:00, seq=103, done=true)
 ```
 
 The live channel and the replay share the same sequence counter. A consumer
@@ -63,7 +59,7 @@ that was online before the outage knows the last live `seq` it received
 (e.g. 100) and can immediately see where replay fits.
 
 The `done: true` message signals that the node has finished replaying all
-buffered data for that channel. Supervisors SHOULD wait for `done: true` before
+buffered data for that channel. Consumers SHOULD wait for `done: true` before
 deciding whether to send a [Fetch](fetch.md) request to fill any remaining gaps.
 
 ## Scope
@@ -137,7 +133,7 @@ publish a single message to signal completion:
 | `next_ts` | ISO 8601 timestamp or null | Timestamp of the next event in the buffer. `null` on the last entry when no subsequent event exists yet. |
 | `values` | object | Status attributes, identical in schema to live channel output |
 | `seq` | integer | Original sequence number from the status channel — continuous with live messages |
-| `done` | boolean | `true` on the final message in the replay sequence. Omitted on non-final messages. The supervisor MUST wait for this before deciding whether to fetch missing data. |
+| `done` | boolean | `true` on the final message in the replay sequence. Omitted on non-final messages. The consumer MUST wait for this before deciding whether to fetch missing data. |
 | `beginning` | boolean | `true` on the first message if the first entry sent is the oldest entry in the node's buffer — there is no earlier data (optional, included only when true) |
 
 `done` and `beginning` apply to the message as a whole, not to individual entries.
@@ -161,11 +157,11 @@ Sequence numbers continue forward uninterrupted.
 
 ## Subscribing
 
-Supervisors subscribe to replay topics the same way as status topics:
+Consumers subscribe to replay topics the same way as status topics:
 
 ```
-45fe/replay/#                  # all replay data from node 45fe
-+/replay/tlc.groups/hourly     # hourly signal group replay from any node
+dk/kk/ag/10.02/replay/#           # all replay data from this node
++/+/+/+/replay/tlc/groups/hourly  # hourly signal group replay from any node
 ```
 
 ## Rate Limiting

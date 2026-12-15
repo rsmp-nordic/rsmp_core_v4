@@ -49,9 +49,9 @@ specific components, the component is identified in the message payload.
 This keeps the topic structure simple and unambiguous:
 
 ```
-<node>/status/<code>[/<channel>]
-<node>/alarm/<code>
-<node>/command/<code>
+<country>/<organization>/<system>/<node>/status/<sxl>/<code>[/<channel>]
+<country>/<organization>/<system>/<node>/alarm/<sxl>/<code>
+<country>/<organization>/<system>/<node>/command/<sxl>/<code>
 ```
 
 The component appears in the payload where needed. For example, a status

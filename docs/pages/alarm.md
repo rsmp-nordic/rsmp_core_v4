@@ -9,13 +9,10 @@ permalink: /messages/alarm/
 A node sends alarm messages to inform consumers about alarm state changes.
 
 ```
-<node>/alarm/<code>
-```
+<country>/<organization>/<system>/<node>/alarm/<sxl>/<code>
 
-Examples:
-```
-45fe/alarm/tlc.hardware.error   # serious hardware error on node 45fe
-45fe/alarm/tlc.detector         # detector error on node 45fe
+dk/kk/ag/10.02/alarm/tlc/hardware.error  # serious hardware error
+dk/kk/ag/10.02/alarm/tlc/detector        # detector error
 ```
 
 When an alarm relates to a specific component, the component is identified in
@@ -144,7 +141,7 @@ When no alarms are active, the full update has an empty entries array:
 ## Subscription Patterns
 
 ```
-45fe/alarm/#            # all alarms from node 45fe
-+/alarm/#               # all alarms from all nodes
-45fe/alarm/tlc.detector # detector alarms from node 45fe
+dk/kk/ag/10.02/alarm/#             # all alarms from this node
++/+/+/+/alarm/#                    # all alarms from all nodes
+dk/kk/ag/10.02/alarm/tlc/detector  # detector alarms from this node
 ```

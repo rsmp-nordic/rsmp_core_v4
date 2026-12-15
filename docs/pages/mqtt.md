@@ -3,61 +3,73 @@ title: MQTT
 nav_order: 2
 permalink: /mqtt/
 ---
-# MQTT
-RSMP 4 is build on top of [MQTT](https://mqtt.org/). MQTT is based on a publish-subscribe model with a broker in the middle and topic paths as a flexible way to route and filter message.
 
+# MQTT
+
+RSMP 4 uses [MQTT](https://mqtt.org/) to exchange messages through a broker.
+Nodes publish messages to topics. The broker forwards each message to clients
+whose subscriptions match its topic.
 
 ## Broker
-With MQTT, all clients connect to a central broker, which routes messages basd on topics paths:
 
 ```mermaid
- graph LR;
-      A[Client]---Broker;
-      B[Client]---Broker;
-      Broker---C[Client];
-      Broker---D[Client];
+graph LR
+    A[Client] --- Broker
+    B[Client] --- Broker
+    C[Client] --- Broker
+    D[Client] --- Broker
 ```
 
-The architecture makes it possible for clients to communicate with all other clients, via the broker. However, you can setup access control on the broker when needed.
-
-There is no inherent idea of a site vs. supervisor side in MQTT, it's all just clients connecting to the broker. In RSMP 4 clients are known as _nodes_.
+Any [node](nodes.md) can publish and subscribe. The broker can restrict
+access by topic.
 
 ## Topic Paths
-MQTT uses topic paths as a fundemental concept. A topic path is string using forward slashes as delimiters.
 
-RSMP 4 uses a **Device-Centric** topic layout:
+```
+<country>/<organization>/<system>/<node>/<type>/<sxl>/<code>[/<channel>]
+```
 
-`<node>/type/code`
+The first four levels form the **node ID**. All four are required. The
+`type` always occupies the fifth level. [Presence](presence.md) ends there.
+All other [message types](messages.md) include an SXL and a code.
 
-### Sections
+| Level | Name | Meaning | Example |
+|---|---|---|---|
+| 1 | `country` | Country | `dk` |
+| 2 | `organization` | Organization within the country | `kk` |
+| 3 | `system` | System within the organization | `ag` |
+| 4 | `node` | Local identifier within the system | `10.02` |
+| 5 | `type` | RSMP message type | `command` |
+| 6 | `sxl` | Signal Exchange List defining the code | `tlc` |
+| 7 | `code` | Code within the SXL for this message type | `plan.set` |
+| 8 | `channel` | Channel name, where applicable | `live` |
 
-| Section | Description | Format | Example |
-| :--- | :--- | :--- | :--- |
-| **Node ID** | Unique Device Identifier including optional hierarchy prefix. | [../../]node | `tlc-001` |
-| **Type** | Protocol Keyword / Parsing Anchor. | Fixed Enum | `command`, `status`, `alarm`, `presence` |
-| **Code** | Message Code (from SXL). Flattened to avoid ambiguity. | Dotted String | `tlc.plan.set` (derived from `tlc/plan/set`) |
+Each field present in the topic MUST occupy one non-empty topic level. Only `/` separates levels.
+Dots in `10.02` and `plan.set` are part of the identifiers.
 
-Components are not part of the topic path. When a message relates to a
-specific component, the component is included in the payload. See
-[Components](components.md) for details.
+A single node can use several SXLs. For example, the same controller can
+receive a command defined by `tlc` and publish counts defined by `traffic`.
 
-The node id can consist of 1 or more levels, e.g. `af5g`, `zone1/tlc-001` or `dk/cph/tlc-001`. Using the same number of levels for all devices in a setup is recommended, but not required. 
+```
+dk/kk/ag/10.02/presence                     # controller availability
+dk/kk/ag/10.02/command/tlc/plan.set         # set the signal plan
+dk/kk/ag/10.02/status/tlc/plan              # current signal plan
+dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
+```
 
-### Examples
+[Components](components.md) are selected in the payload. A component ID or
+selector MUST NOT add levels to the topic.
 
-`45fe/command/tlc.plan.set`
-`45fe/status/tlc.plan.status`
+## Subscription Filters
 
-### Wildcards
+In a subscription filter, `+` matches one level and a final `#` matches
+zero or more levels. The fixed positions of `type` and `sxl` let a subscriber
+select messages across nodes.
 
-"#" (hash sign) is used to match multiple levels in the hierarchy.
-
-This layout allows easy subscription to all messages for a specific device or area:
-
-- All messages for a specific device: `45fe/#`
-- All messages for a region: `dk/#`
-
-"\\+" (plus sign) is used to match a single level in the hierarchy.
-
-- All status messages for a device: `45fe/status/#`
-
+```
+dk/kk/#                    # all messages for the organization
+dk/kk/ag/10.02/#           # all messages for one node
+dk/kk/ag/+/status/#        # all statuses in the system
++/+/+/+/status/tlc/#       # TLC statuses across all systems
++/+/+/+/status/+/+/hourly  # all status channels named hourly
+```

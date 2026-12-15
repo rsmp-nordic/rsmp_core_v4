@@ -7,4 +7,4 @@ permalink: /versioning/
 # Versioning
 
 ## MQTT
-Nodes and supervisor must use compatible version of MQTT. This is handled by the MQTT protocol and the broker.
+Each node must use an MQTT version supported by the broker.

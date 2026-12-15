@@ -6,31 +6,22 @@ permalink: /messages/history/
 ---
 
 # History
-History messages are published by a node in response to a [Fetch](fetch.md)
-request. They are routed to the requesting supervisor via the
-Response Topic set in the fetch message.
+
+The node handling a [fetch](fetch.md) publishes history messages to the
+MQTT Response Topic supplied by the requesting node. The first four levels
+identify the requesting node.
 
 ```
-<supervisor>/history/<code>/<channel>
+<country>/<organization>/<system>/<node>/history/<sxl>/<code>[/<channel>]
+
+dk/kk/ag/central/history/tlc/groups/hourly     # hourly signal group data
+dk/kk/ag/central/history/tlc/plan              # current plan, channel omitted
+dk/kk/ag/central/history/traffic/count/hourly  # hourly traffic counts
 ```
 
-If only one channel is defined for the code, the channel name can be omitted:
-
-```
-<supervisor>/history/<code>
-```
-
-Examples:
-```
-22ba/history/tlc.groups/hourly              # history for signal groups, the hourly channel
-22ba/history/tlc.plan                       # history for current plan (default channel)
-22ba/history/traffic.count/hourly           # history for traffic counts hourly channel
-```
-
-The topic path is set by the supervisor as the Response Topic in the fetch
-request. The supervisor MUST use this exact format, matching the `code` and
-`channel` from the fetch. The node publishes to the Response
-Topic verbatim without validation.
+The requesting node MUST use the same SXL, code and optional channel as the
+fetch request. The responding node uses the Response Topic verbatim
+without validation.
 
 ## MQTT Properties
 
@@ -85,8 +76,7 @@ The array MUST always be present; it MAY be empty.
 `complete`, `beginning`, and `end` apply to the message as a whole, not to individual entries.
 
 `seq` uses the same counter as live and replay messages for the same channel,
-allowing the supervisor to locate history messages precisely within the overall
-data series.
+allowing the requesting node to locate each entry in the data series.
 
 Consumers MUST use `ts` to position history messages in the time series, not
 the MQTT message arrival time.
@@ -103,15 +93,14 @@ message with `complete: true` and an empty `entries` array:
 }
 ```
 
-## Supervisor Subscription
+## Subscription
 
-The supervisor MUST subscribe to its own history topic before issuing any
+The requesting node MUST subscribe to its own history topic before issuing any
 fetch requests:
 
 ```
-<supervisor>/history/#
+<country>/<organization>/<system>/<node>/history/#
 ```
 
 Correlation Data ties each history message back to the originating fetch,
-allowing the supervisor to handle multiple concurrent fetches for the same or
-different channels without confusion.
+so the requesting node can distinguish concurrent requests for the same channel.
