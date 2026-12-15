@@ -21,11 +21,8 @@ A channel defines how the node delivers a status. Its configuration includes the
 - **Batch interval**: optional interval for grouping multiple updates into a single message
 - **Default state**: whether the channel starts automatically (on/off)
 - **QoS**: MQTT quality of service level
-- **Leases**: manager demand keeps on-demand channels running until release or expiry
 
 If all channels for a status are stopped, the service publishes no data for that status.
-
-A status is not required to have any channel that defaults to on. Some data like high-frequency signal groups may default to off and only be published when explicitly started by a consumer.
 
 ```mermaid
 graph TD
@@ -121,8 +118,8 @@ The service MUST assign a unique non-empty `stream` string whenever it
 initialises a channel counter. Sequence numbers start at 1 and increment
 once per recorded entry before batching. The first entry of a new stream
 MUST be full. A service that loses its counter MUST start a new stream.
-Reconnecting, pausing publication and renewing a lease preserve the counter
-and stream while the service retains its state.
+The service MUST preserve the counter and stream across MQTT reconnects
+and [Throttle](throttle.md) actions.
 
 The channel topic, stream and sequence number together identify an entry.
 Replay and History MUST preserve those fields across retransmissions.
@@ -249,11 +246,13 @@ The timestamp of an aggregate is the exclusive end of its window.
 Aggregation windows MUST be aligned to UTC clock boundaries (e.g. every 15 minutes on the quarter-hour). A node MUST NOT start publishing an aggregation channel mid-window — it MUST wait until the next window boundary.
 
 ## Default State
-A channel configured as off by default MUST be started via a [Throttle](throttle.md)
-message before it publishes data. A channel configured as on by default starts
-publishing at startup, subject to the aggregation window rule above.
+
+On startup or restart, the service MUST apply each channel's configured
+default state. Channels configured as off stay stopped until an authorised
+manager sends a [Throttle](throttle.md) start request. Channels configured
+as on start publishing subject to the aggregation window rule above.
 
 High-frequency channels (e.g. live signal groups) should typically default to
 off. Low-frequency channels (e.g. current plan, control mode) typically default
 to on, but this is not required — a status may have all its channels default to
-off if the data should only flow on demand.
+off if publication requires an explicit start request.

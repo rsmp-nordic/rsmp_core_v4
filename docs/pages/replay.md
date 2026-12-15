@@ -42,7 +42,8 @@ topic path and MAY be interleaved with replay traffic.
 On reconnect, the node:
 
 1. Publishes `presence: online`.
-2. Resumes all configured channels immediately — live data flows on normal status topics.
+2. Republishes the [state of each channel](channel.md#when-to-publish)
+   and resumes live Status publication only for running channels.
 3. Begins replaying buffered data on replay topics in parallel, rate-limited to
    avoid starving live channels.
 4. After all buffered data for a channel has been sent, publishes a final replay
