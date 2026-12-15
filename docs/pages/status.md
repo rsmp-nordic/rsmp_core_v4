@@ -20,12 +20,12 @@ A channel defines how the node delivers a status. Its configuration includes the
 - **Batch interval**: optional interval for grouping multiple updates into a single message
 - **Default state**: whether the channel starts automatically (on/off)
 - **QoS**: MQTT quality of service level
-- **Prune timeout**: auto-stop after consumers disappear
+- **Leases**: manager demand keeps on-demand channels running until release or expiry
 
 A node must have one or more channels configured for each status type. If all
 channels for a status are stopped, no data is published for that status.
 
-A status is not required to have any channel that defaults to on. Some data like high-frequency signal groups) may default to off and only be published when explicitly started by a consumer.
+A status is not required to have any channel that defaults to on. Some data like high-frequency signal groups may default to off and only be published when explicitly started by a consumer.
 
 ```mermaid
 graph TD

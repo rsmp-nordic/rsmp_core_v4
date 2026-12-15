@@ -114,12 +114,8 @@ readings, traffic counts) benefit most from batching.
 See [Status](status.md) for payload format details and retention rules
 for batched messages.
 
-## Timeout
-A channel can be started with an optional timeout. When the timeout expires,
-the channel stops automatically and retained data is cleared from the broker.
+## Lifetime
 
-This is useful for channels that consume significant bandwidth. A consumer that
-wants to keep the channel running MUST periodically restart it before the timeout
-expires.
-
-See [Throttle](throttle.md) for how to specify a timeout when starting a channel.
+A channel runs while `default_on` is true or at least one [Throttle](throttle.md)
+lease is active. The service measures demand using leases independently of
+MQTT subscriptions. A broker disconnect alone MUST NOT change channel state.
