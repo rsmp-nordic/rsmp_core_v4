@@ -10,16 +10,16 @@ Throttle messages control channel runtime state (start/stop) for a specific
 channel on a node.
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/throttle/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/throttle/<sxl>/<code>/<channel>
 ```
 
-Use the SXL, code and optional channel from the corresponding [status](status.md)
+Use the SXL, code and channel from the corresponding [status](status.md)
 topic.
 
 ```
 rsmp4/dk/kk/ag/10.02/throttle/tlc/groups/live    # live signal group channel
 rsmp4/dk/kk/ag/10.02/throttle/traffic/volume/5s  # five-second traffic channel
-rsmp4/dk/kk/ag/10.02/throttle/tlc/plan           # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/throttle/tlc/plan/default    # current plan
 ```
 
 Payload:

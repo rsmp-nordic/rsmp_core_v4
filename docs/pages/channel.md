@@ -6,27 +6,48 @@ permalink: /messages/channel/
 ---
 
 # Channel
-Channel messages publish channel state updates, ie. when a channel turns on or off.
+The service publishes the effective state and configuration of each channel.
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/channel/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/channel/<sxl>/<code>/<channel>
 ```
 
-Use the SXL, code and optional channel from the corresponding [status](status.md)
+Use the SXL, code and channel from the corresponding [status](status.md)
 topic.
 
 ```
 rsmp4/dk/kk/ag/10.02/channel/tlc/groups/live    # live signal group channel
 rsmp4/dk/kk/ag/10.02/channel/tlc/groups/hourly  # hourly signal group channel
-rsmp4/dk/kk/ag/10.02/channel/tlc/plan           # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/channel/tlc/plan/default    # current plan
 ```
 
-Payload:
+## Payload
 
 ```json
-{"state": "running" | "stopped"}
+{
+  "state": "running",
+  "default_on": false,
+  "periodic_interval": 60000,
+  "event_rate": "on_change",
+  "min_interval": 100,
+  "batch_interval": 0,
+  "history": 300,
+  "replay": true
+}
 ```
 
+All fields are required. Intervals are in milliseconds.
+
+| Field | Meaning |
+|---|---|
+| `state` | `running` or `stopped` |
+| `default_on` | Whether the service publishes without manager demand |
+| `periodic_interval` | Time between full updates, or zero to disable the timer |
+| `event_rate` | `on_change`, `off` or a positive integer interval |
+| `min_interval` | Minimum time between event publications, zero disables coalescing |
+| `batch_interval` | Time between batch publications, zero disables batching |
+| `history` | Maximum number of entries available through Fetch, zero disables history |
+| `replay` | Whether automatic replay is enabled |
 
 ## MQTT Behavior
 - QoS: `1`
@@ -41,8 +62,13 @@ Runtime control is performed via [Throttle](throttle.md) messages.
 A node publishes channel state:
 - when a channel starts
 - when a channel stops
-- when channel configuration changes affect effective runtime state
+- when any advertised setting changes
 - when the node connects (republish current state for all channels)
+
+When removing or renaming a channel, the service MUST clear both old
+retained topics (Channel and Status) with zero-byte retained MQTT publications.
+A manager receiving an empty Channel payload MUST remove the channel from
+discovery. A stopped channel remains discoverable.
 
 ## Discovery
 Nodes discover available channels by subscribing to retained channel topics:

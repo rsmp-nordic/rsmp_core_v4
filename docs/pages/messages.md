@@ -14,20 +14,20 @@ Each [MQTT topic](mqtt.md#topic-paths) starts with `rsmp4/` followed by a four-l
 rsmp4/<country>/<organization>/<system>/<node>/<type>/<sxl>/<code>[/<channel>]
 ```
 
-`<node-id>` stands for all four identity levels. Square brackets mark an
-optional level. The last column shows whose [node ID](nodes.md#node-id)
+`<node-id>` stands for all four identity levels. The message type determines
+whether the channel level is required. The last column shows whose [node ID](nodes.md#node-id)
 appears in the topic. For example, a manager sends a command using the
 service's node ID. The service replies using the manager's node ID.
 
 | Message type | Topic path | Whose node ID? |
 |---|---|---|
 | [Presence](presence.md) | `rsmp4/<node-id>/presence` | Any node |
-| [Status](status.md) | `rsmp4/<node-id>/status/<sxl>/<code>[/<channel>]` | Service |
-| [Channel](channel.md) | `rsmp4/<node-id>/channel/<sxl>/<code>[/<channel>]` | Service |
-| [Throttle](throttle.md) | `rsmp4/<node-id>/throttle/<sxl>/<code>[/<channel>]` | Service |
+| [Status](status.md) | `rsmp4/<node-id>/status/<sxl>/<code>/<channel>` | Service |
+| [Channel](channel.md) | `rsmp4/<node-id>/channel/<sxl>/<code>/<channel>` | Service |
+| [Throttle](throttle.md) | `rsmp4/<node-id>/throttle/<sxl>/<code>/<channel>` | Service |
 | [Replay](replay.md) | `rsmp4/<node-id>/replay/<sxl>/<code>/<channel>` | Service |
-| [Fetch](fetch.md) | `rsmp4/<node-id>/fetch/<sxl>/<code>[/<channel>]` | Service |
-| [History](history.md) | `rsmp4/<node-id>/history/<sxl>/<code>[/<channel>]` | Manager |
+| [Fetch](fetch.md) | `rsmp4/<node-id>/fetch/<sxl>/<code>/<channel>` | Service |
+| [History](history.md) | `rsmp4/<node-id>/history/<sxl>/<code>/<channel>` | Manager |
 | [Command](command.md) | `rsmp4/<node-id>/command/<sxl>/<code>` | Service |
 | [Result](result.md) | `rsmp4/<node-id>/result/<sxl>/<code>` | Manager |
 | [Alarm](alarm.md) | `rsmp4/<node-id>/alarm/<sxl>/<code>` | Service |

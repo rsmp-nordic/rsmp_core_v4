@@ -42,17 +42,18 @@ Multiple consumers benefit from the same published data without additional load 
 ## Topic Path
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/status/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/status/<sxl>/<code>/<channel>
 ```
 
-A status with a single channel MAY omit the channel name. If omitted, the
-corresponding `channel`, `throttle`, `fetch` and `history` topics MUST also
-omit it.
+Each channel MUST have a stable name, even when there is only one channel.
+Use `default` when no more specific name is needed. Adding a channel MUST
+preserve existing topic paths. The same name MUST be used for Channel,
+Throttle, Replay, Fetch and History.
 
 ```
 rsmp4/dk/kk/ag/10.02/status/tlc/groups/live       # live signal group status
 rsmp4/dk/kk/ag/10.02/status/tlc/groups/hourly     # hourly signal group status
-rsmp4/dk/kk/ag/10.02/status/tlc/plan              # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/status/tlc/plan/default       # current plan
 rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
 ```
 

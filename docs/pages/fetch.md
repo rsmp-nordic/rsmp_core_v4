@@ -13,15 +13,15 @@ It replies with [History](history.md) messages on the Response Topic
 supplied by the requesting node.
 
 ```
-rsmp4/<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>[/<channel>]
+rsmp4/<country>/<organization>/<system>/<node>/fetch/<sxl>/<code>/<channel>
 ```
 
-The SXL, code and optional channel MUST match the corresponding [status](status.md)
-topic. If that topic omits the channel, the fetch MUST also omit it.
+The SXL, code and channel MUST match the corresponding [status](status.md)
+topic.
 
 ```
 rsmp4/dk/kk/ag/10.02/fetch/tlc/groups/hourly     # hourly signal group data
-rsmp4/dk/kk/ag/10.02/fetch/tlc/plan              # current plan, channel omitted
+rsmp4/dk/kk/ag/10.02/fetch/tlc/plan/default       # current plan
 rsmp4/dk/kk/ag/10.02/fetch/traffic/count/hourly  # hourly traffic counts
 ```
 
@@ -36,8 +36,8 @@ producer reconnects. A fetch directs the response to the requesting node.
 Fetch uses MQTT 5 Request/Response:
 
 - The requesting node MUST set the **Response Topic** to
-  `rsmp4/<node-id>/history/<sxl>/<code>[/<channel>]` using its own node ID
-  and the same SXL, code and optional channel as the fetch.
+  `rsmp4/<node-id>/history/<sxl>/<code>/<channel>` using its own node ID
+  and the same SXL, code and channel as the fetch.
 - The requesting node MUST set **Correlation Data** to a unique identifier for the
   request. The responding node MUST echo this value in every history message it publishes
   in response.

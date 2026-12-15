@@ -34,6 +34,8 @@ the [major version](versioning.md) of RSMP Core. Levels 2–5 form the **node ID
 All four are required. The message type occupies level 6.
 [Presence](presence.md) ends there.
 All other [message types](messages.md) include an SXL and a code.
+Status, Channel, Throttle, Replay, Fetch and History MUST also include a
+channel name. All other types MUST omit it.
 
 | Level | Name | Meaning | Example |
 |---|---|---|---|
@@ -56,7 +58,7 @@ receive a command defined by `tlc` and publish counts defined by `traffic`.
 ```
 rsmp4/dk/kk/ag/10.02/presence                     # controller availability
 rsmp4/dk/kk/ag/10.02/command/tlc/plan.set         # set the signal plan
-rsmp4/dk/kk/ag/10.02/status/tlc/plan              # current signal plan
+rsmp4/dk/kk/ag/10.02/status/tlc/plan/default       # current signal plan
 rsmp4/dk/kk/ag/10.02/status/traffic/count/hourly  # hourly traffic counts
 ```
 
